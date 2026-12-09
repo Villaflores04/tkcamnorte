@@ -702,3 +702,10 @@ html.dark .ml-table tbody tr:hover td,html.dark .ml-table tbody tr:hover th{back
   .ml-scroll{max-height:calc(100dvh - 260px)}
   .ml-th,.ml-cell{min-width:150px}
 }
+/* On phones the bottom bar and the menu split the links: these only show in the desktop sidebar. */
+@media(max-width:1000px){.nav-links .desktop-only{display:none}}
+
+.ml-status{order:1}.ml-save{order:2}.ml-actions{order:3;width:100%}
+html.dark .ml-table .ml-cell,html.dark .ml-table .ml-cell:hover{border-color:transparent}
+html.dark .ml-table .ml-cell:focus{border-color:var(--blue)}
+@media(max-width:760px){.ml-status{flex-basis:100%}.ml-save{width:100%}}
