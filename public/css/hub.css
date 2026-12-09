@@ -650,3 +650,6 @@ html.dark .owner-person img{filter:brightness(.8) saturate(.85)}
 .toolbar select{width:auto;flex:none;min-width:168px}
 .search-field{min-width:0}
 @media(max-width:760px){.toolbar{flex-wrap:nowrap}.toolbar select{min-width:0;max-width:44%}}
+
+/* On phones the bottom bar and the menu split the links: these only show in the desktop sidebar. */
+@media(max-width:1000px){.nav-links .desktop-only{display:none}}

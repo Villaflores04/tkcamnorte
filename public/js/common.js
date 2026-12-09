@@ -575,11 +575,11 @@ export function initShell(user, options = {}) {
       <span>${user.role === 'admin' ? 'Coordinator' : 'Member'}</span>
     </li>
     <li><a href="/" class="${path === '/' || path.endsWith('/index.html') ? 'active' : ''}">Home</a></li>
-    <li><a href="/announcements.html" class="${path.endsWith('/announcements.html') || path.endsWith('/announcement.html') ? 'active' : ''}">Announcements</a></li>
-    <li><a href="/calendar.html" class="${path.endsWith('/calendar.html') ? 'active' : ''}">Schedule</a></li>
+    <li class="desktop-only"><a href="/announcements.html" class="${path.endsWith('/announcements.html') || path.endsWith('/announcement.html') ? 'active' : ''}">Announcements</a></li>
+    <li class="desktop-only"><a href="/calendar.html" class="${path.endsWith('/calendar.html') ? 'active' : ''}">Schedule</a></li>
     <li><a href="/profile.html" class="${path.endsWith('/profile.html') ? 'active' : ''}">Account</a></li>
     ${user.role === 'admin' ? `<li><a href="/admin.html" class="${path.endsWith('/admin.html') ? 'active' : ''}">Coordinator</a></li>` : ''}
-    <li><a href="/access.html">Secret code</a></li>
+    <li class="desktop-only"><a href="/access.html">Secret code</a></li>
     <li><a href="#" id="logoutBtn">Logout</a></li>
   ` : `
     <li><a href="/login.html">Login</a></li>
@@ -717,6 +717,8 @@ export function autoGrow(el, maxPx = 160) {
 }
 
 export function bottomNav(active) {
-  const links = [['home','/','home','Home'],['feed','/announcements.html','megaphone','Announcements'],['calendar','/calendar.html','clock','Schedule'],['profile','/profile.html','user','Account']];
+  const links = [['home','/','home','Home'],['feed','/announcements.html','megaphone','Announcements'],['calendar','/calendar.html','clock','Schedule']];
+  // Coordinators get a Compose tab; Account and the rest live in the menu.
+  if (isAdmin()) links.push(['compose','/admin.html','edit','Compose']);
   return `<nav class="mobile-bottom-nav" aria-label="Main navigation">${links.map(([key,url,glyph,label]) => `<a class="${active === key ? 'active' : ''}" ${active === key ? 'aria-current="page"' : ''} href="${url}">${icon(glyph)}<span>${label}</span></a>`).join('')}</nav>`;
 }
