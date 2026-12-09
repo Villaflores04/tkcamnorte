@@ -118,3 +118,7 @@ create table if not exists public.masterlist_files (
   updated_by uuid references public.users(id) on delete set null
 );
 alter table public.masterlist_files enable row level security;
+
+-- Masterlist spreadsheets (see migrations/011_masterlist_workbook.sql)
+alter table public.masterlist_files add column if not exists workbook jsonb;
+notify pgrst, 'reload schema';

@@ -38,9 +38,9 @@
 
   <dialog id="mlImportDialog" class="preview-dialog">
     <h2>Import a list</h2>
-    <p class="meta" style="margin:6px 0 16px">The list opens as a new file you can edit. Nothing changes until you open it and save.</p>
+    <p class="meta" style="margin:6px 0 16px">In Google Sheets choose File &gt; Download &gt; Microsoft Excel (.xlsx). It opens here with the same colors, merged cells, dropdowns, formulas and sheets.</p>
     <div class="field">
-      <label for="mlFile">File from Google Sheets or Excel (.pdf, .xlsx, .csv)</label>
+      <label for="mlFile">File from Google Sheets or Excel (.xlsx works best; also .pdf, .csv)</label>
       <input id="mlFile" type="file" accept=".pdf,.xlsx,.xls,.csv,.tsv,.txt,application/pdf">
     </div>
     <div class="field">
@@ -52,7 +52,6 @@
       <select id="mlGap"><option value="tight">Tight (columns close together)</option><option value="normal" selected>Normal</option><option value="wide">Wide (columns far apart)</option></select>
       <p class="meta" style="margin-top:6px">If columns are joined or split wrongly in the preview, change this. You can also fix anything after importing.</p>
     </div>
-    <label class="check-row"><input type="checkbox" id="mlHeader" checked>The first row has the column names</label>
     <div id="mlPreview" class="ml-preview" aria-live="polite"></div>
     <p id="mlImportError" class="form-error" hidden role="alert"></p>
     <div class="btn-row"><button class="btn" id="mlImportGo" type="button" disabled>Create file</button><button class="btn btn-ghost" id="mlImportCancel" type="button">Cancel</button></div>

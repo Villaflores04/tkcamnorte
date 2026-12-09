@@ -1,7 +1,7 @@
 // Masterlist home: the files as cards. Open one to edit it, import a new one, or delete one.
 import { requireAuth, initShell, apiJson, escapeHtml, showToast, bottomNav, hydrateIcons, relativeTime } from '/js/common.js';
 import { openImport } from '/js/masterlist-import.js';
-import { newId } from '/js/masterlist-data.js';
+import { newState } from '/js/grid.js';
 
 const ENDPOINT = '/users/all?resource=masterlist';
 const user = await requireAuth('admin');
@@ -38,8 +38,8 @@ async function load() {
   $('mlEmpty').hidden = data.files.length > 0;
 }
 
-async function createFile(name, columns, rows) {
-  const { ok, data, error } = await apiJson(ENDPOINT, { method: 'POST', body: JSON.stringify({ name, columns, rows }) });
+async function createFile(name, workbook) {
+  const { ok, data, error } = await apiJson(ENDPOINT, { method: 'POST', body: JSON.stringify({ name, workbook }) });
   if (!ok) return showToast(error || 'Could not create the file.', 'error');
   location.href = `/masterlist-editor.html?id=${encodeURIComponent(data.id)}`;
 }
@@ -53,13 +53,13 @@ $('mlFiles').addEventListener('click', async e => {
   load();
 });
 
-const importFile = () => openImport((table, name) => createFile(name, table.columns, table.rows));
+const importFile = () => openImport((state, name) => createFile(name, state));
 $('mlImport').onclick = importFile;
 $('mlEmptyImport').onclick = importFile;
 $('mlNew').onclick = () => {
   const name = prompt('Name the new file', 'New list');
   if (!name?.trim()) return;
-  createFile(name.trim(), [{ id: newId(), name: 'Name' }, { id: newId(), name: 'Role' }, { id: newId(), name: 'Contact' }], []);
+  createFile(name.trim(), newState());
 };
 
 hydrateIcons(document);

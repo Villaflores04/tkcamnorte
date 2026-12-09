@@ -6,7 +6,7 @@
   <title>Edit masterlist · TK Cam Norte</title>
   <meta name="theme-color" content="#0A2048">
   <script>(function(){try{var t=localStorage.getItem('tk-theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"><link rel="stylesheet" href="/css/hub.css"><link rel="stylesheet" href="/css/sheet.css"><link rel="modulepreload" href="/js/common.js"><link rel="modulepreload" href="/js/sheet-model.js"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"><link rel="stylesheet" href="/css/hub.css"><link rel="stylesheet" href="/css/sheet.css"><link rel="modulepreload" href="/js/common.js"><link rel="modulepreload" href="/js/grid.js"></head>
 <body class="sh-body-page">
   <div class="sh-app" id="shApp">
     <header class="sh-top">
@@ -26,26 +26,32 @@
 
     <div class="sh-tools" role="toolbar" aria-label="Spreadsheet tools">
       <div class="sh-group">
-        <button type="button" id="shUndo" title="Undo (Ctrl+Z)" disabled>Undo</button>
-        <button type="button" id="shRedo" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        <button type="button" id="shUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+        <button type="button" id="shRedo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button>
       </div>
       <div class="sh-group">
-        <button type="button" id="shRowAbove">Row above</button>
-        <button type="button" id="shRowBelow">Row below</button>
-        <button type="button" id="shRowDel" class="sh-danger">Delete row</button>
+        <button type="button" id="shBold" class="sh-fmt" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+        <button type="button" id="shItalic" class="sh-fmt" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+        <button type="button" id="shUnderline" class="sh-fmt" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+        <button type="button" id="shTextColor" class="sh-color" title="Text color" aria-label="Text color"><span class="sh-glyph">A</span><i id="shTextSwatch"></i></button>
+        <button type="button" id="shFill" class="sh-color" title="Fill color" aria-label="Fill color"><span class="sh-glyph sh-bucket">▨</span><i id="shFillSwatch"></i></button>
       </div>
       <div class="sh-group">
-        <button type="button" id="shColLeft">Column left</button>
-        <button type="button" id="shColRight">Column right</button>
-        <button type="button" id="shColDel" class="sh-danger">Delete column</button>
+        <button type="button" id="shAlignL" class="sh-fmt" title="Align left" aria-label="Align left">☰</button>
+        <button type="button" id="shAlignC" class="sh-fmt" title="Center" aria-label="Center"><span class="sh-center">☰</span></button>
+        <button type="button" id="shAlignR" class="sh-fmt" title="Align right" aria-label="Align right"><span class="sh-right">☰</span></button>
+        <button type="button" id="shMerge" class="sh-fmt" title="Merge cells">Merge</button>
+        <button type="button" id="shBorders" class="sh-fmt" title="Borders">Borders</button>
+        <button type="button" id="shWrap" class="sh-fmt" title="Wrap text">Wrap</button>
       </div>
       <div class="sh-group">
-        <button type="button" id="shSortAsc" title="Sort the selected column A to Z">Sort A–Z</button>
-        <button type="button" id="shSortDesc" title="Sort the selected column Z to A">Sort Z–A</button>
+        <button type="button" id="shInsert" title="Insert rows or columns">Insert ▾</button>
+        <button type="button" id="shDelete" class="sh-danger" title="Delete rows or columns">Delete ▾</button>
+        <button type="button" id="shSort" title="Sort the selected cells">Sort ▾</button>
+        <button type="button" id="shDropdown" title="Make the selected cells a dropdown list">Dropdown</button>
       </div>
       <div class="sh-group">
-        <button type="button" id="mlExportCsv">Export CSV</button>
-        <button type="button" id="mlExportXlsx">Export Excel</button>
+        <button type="button" id="mlExport" title="Download this file">Download ▾</button>
       </div>
       <div class="sh-group sh-zoom" role="group" aria-label="Zoom">
         <button type="button" id="shZoomOut" aria-label="Zoom out" title="Zoom out (Ctrl and minus)">−</button>
@@ -53,14 +59,15 @@
         <button type="button" id="shZoomIn" aria-label="Zoom in" title="Zoom in (Ctrl and plus)">+</button>
       </div>
       <div class="sh-find">
-        <input id="shFind" type="search" placeholder="Find" aria-label="Find in this file" autocomplete="off">
+        <input id="shFind" type="search" placeholder="Find" aria-label="Find in this sheet" autocomplete="off">
         <span id="shFindCount" class="sh-find-count" aria-live="polite"></span>
       </div>
     </div>
 
     <div class="sh-fx">
       <span id="shRef" class="sh-ref">A1</span>
-      <input id="shFx" aria-label="Value of the selected cell" autocomplete="off" maxlength="500" placeholder="Select a cell, then type">
+      <span class="sh-fxlabel" aria-hidden="true">fx</span>
+      <input id="shFx" aria-label="Value of the selected cell. Start with = for a formula" autocomplete="off" maxlength="1000" placeholder="Select a cell, then type">
     </div>
 
     <div id="sheet" class="sh-scroll" tabindex="0" role="grid" aria-label="Masterlist spreadsheet" aria-describedby="shHelp">
@@ -68,12 +75,25 @@
     </div>
     <p id="shHelp" class="sr-only">Use the arrow keys to move between cells. Press Enter or start typing to edit a cell. Press Escape to cancel.</p>
 
+    <nav class="sh-tabs" aria-label="Sheets">
+      <button type="button" id="shAddSheet" class="sh-tab-add" aria-label="Add sheet" title="Add sheet">+</button>
+      <div id="shTabs" class="sh-tablist" role="tablist"></div>
+    </nav>
     <footer class="sh-foot">
       <span id="mlCount">Loading…</span>
       <span id="shSelInfo" class="sh-selinfo"></span>
-      <span class="sh-hint">Tap a selected cell to edit · Paste from Google Sheets works</span>
+      <button type="button" id="shMoreRows" class="sh-more">Add 100 rows</button>
+      <span class="sh-hint">Paste from Google Sheets works</span>
     </footer>
   </div>
+
+  <dialog id="shListDialog" class="preview-dialog">
+    <h2>Dropdown list</h2>
+    <p class="meta" style="margin:6px 0 12px">The selected cells will offer these choices. Put each choice on its own line.</p>
+    <div class="field"><label for="shListItems">Choices</label><textarea id="shListItems" rows="5" placeholder="ACTIVE&#10;INACTIVE"></textarea></div>
+    <div class="btn-row"><button class="btn" id="shListSave" type="button">Done</button><button class="btn btn-ghost" id="shListCancel" type="button">Cancel</button><button class="btn btn-danger" id="shListRemove" type="button">Remove dropdown</button></div>
+  </dialog>
+  <div id="shPopup" class="sh-popup" hidden></div>
   <script type="module" src="/js/masterlist-editor.js"></script>
 </body>
 </html>
