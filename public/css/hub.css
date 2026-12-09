@@ -628,3 +628,25 @@ html.dark .owner-person img{filter:brightness(.8) saturate(.85)}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* ---------- Compact page headers: the title is the first thing, content follows closely ---------- */
+.container{padding-top:24px}
+.page-head,.welcome{margin-bottom:16px}
+.welcome{align-items:center}
+.page-head h1,.welcome h1{font-size:clamp(1.5rem,1.3rem + .7vw,1.85rem);line-height:1.2}
+.page-head p{margin-top:4px;font-size:.9375rem}
+.welcome-date{padding:7px 12px;font-size:.8125rem}
+.welcome-date .eyebrow{display:inline;margin:0 6px 0 0}
+.toolbar{margin:12px 0 8px}
+.section-head,.panel-title-row{margin:22px 0 12px}
+.feature{margin-bottom:16px}
+.quick-stats{margin-bottom:20px}
+@media(max-width:760px){
+  .container{padding-top:16px}
+  .page-head,.welcome{margin-bottom:12px}
+  .page-head h1,.welcome h1{font-size:1.45rem}
+  .page-head p{font-size:.875rem}
+}
+.toolbar select{width:auto;flex:none;min-width:168px}
+.search-field{min-width:0}
+@media(max-width:760px){.toolbar{flex-wrap:nowrap}.toolbar select{min-width:0;max-width:44%}}
