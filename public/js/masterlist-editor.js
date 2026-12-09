@@ -346,13 +346,29 @@ document.addEventListener('keydown', e => {
   else if (e.key === '-') { e.preventDefault(); setZoom(zoom - 0.1); }
   else if (e.key === '0') { e.preventDefault(); setZoom(1); }
 });
-let pinch = null;   // two fingers: spread to zoom in, pinch to zoom out
+// Two fingers: spread to zoom in, pinch to zoom out. The sheet is redrawn while zooming, which
+// removes the cells the fingers started on, so the listeners sit on those very elements.
 const gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-scroller.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = { start: gap(e.touches), zoom }; }, { passive: true });
-scroller.addEventListener('touchmove', e => {
-  if (e.touches.length === 2 && pinch) { e.preventDefault(); setZoom(pinch.zoom * gap(e.touches) / pinch.start); }
-}, { passive: false });
-scroller.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
+let pinch = null;
+function endPinch() {
+  if (!pinch) return;
+  for (const el of pinch.targets) { el.removeEventListener('touchmove', onPinchMove); el.removeEventListener('touchend', onPinchEnd); el.removeEventListener('touchcancel', onPinchEnd); }
+  pinch = null;
+}
+function onPinchMove(e) {
+  if (!pinch || e.touches.length < 2) return;
+  e.preventDefault();
+  setZoom(pinch.zoom * gap(e.touches) / pinch.start);
+}
+function onPinchEnd(e) { if (e.touches.length < 2) endPinch(); }
+scroller.addEventListener('touchstart', e => {
+  if (e.touches.length !== 2) return;
+  endPinch();
+  if (editing) finishEdit(true);
+  const targets = [...new Set([e.touches[0].target, e.touches[1].target])];
+  pinch = { start: gap(e.touches), zoom, targets };
+  for (const el of targets) { el.addEventListener('touchmove', onPinchMove, { passive: false }); el.addEventListener('touchend', onPinchEnd); el.addEventListener('touchcancel', onPinchEnd); }
+}, { passive: true });
 
 // ---------- find ----------
 function jumpToMatch(step) {
