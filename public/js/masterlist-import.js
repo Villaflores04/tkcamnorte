@@ -1,16 +1,18 @@
 // Import dialog for the Masterlist: a file from Google Sheets (PDF, Excel, CSV) or pasted cells.
 // It only reads and previews; the page that opened it decides what to do with the result.
 import { gridFromPdfPages } from '/js/pdf-table.js';
-import { parseDelimited, tableFromGrid } from '/js/masterlist-data.js';
+import { parseDelimited } from '/js/masterlist-data.js';
 import { escapeHtml } from '/js/common.js';
 import { loadXlsx } from '/js/xlsx-loader.js';
+import { loadExcelJS, importXlsx } from '/js/xlsx-io.js';
+import { fromGrid, usedExtent } from '/js/grid.js';
 
 const $ = id => document.getElementById(id);
 let onImported = null;
 let importedName = '';
 // ---------- import ----------
 const importDialog = document.getElementById('mlImportDialog');
-let importGrid = null;
+let imported = null;   // { state, notes } ready to become a file
 let pdfPages = null;   // text read from a PDF, kept so the column spacing can be changed
 
 let pdfLoading = null;
@@ -44,55 +46,58 @@ async function readPdf(file) {
 }
 function gridFromPdf() { return gridFromPdfPages(pdfPages, { gap: $('mlGap').value }); }
 
-function importOptions() { return { header: $('mlHeader').checked }; }
 
 function renderPreview() {
   const preview = $('mlPreview'), go = $('mlImportGo');
   $('mlPdfField').hidden = !pdfPages;
-  if (!importGrid) { preview.innerHTML = ''; go.disabled = true; return; }
-  const table = tableFromGrid(importGrid, importOptions());
-  go.disabled = !table.columns.length;
-  if (!table.columns.length) { preview.innerHTML = `<p class="meta">${pdfPages ? 'No table text was found in that PDF. Scanned pages and photos cannot be read; export a PDF straight from Google Sheets instead.' : 'No data found in that file.'}</p>`; return; }
-  const sample = table.rows.slice(0, 4);
-  preview.innerHTML = `<p><strong>${table.rows.length} ${table.rows.length === 1 ? 'row' : 'rows'}</strong> and <strong>${table.columns.length} ${table.columns.length === 1 ? 'column' : 'columns'}</strong> found.</p>
-    <div class="ml-scroll"><table class="ml-table ml-sample"><thead><tr>${table.columns.map(c => `<th>${escapeHtml(c.name)}</th>`).join('')}</tr></thead><tbody>${sample.map(r => `<tr>${table.columns.map(c => `<td>${escapeHtml(r.cells[c.id] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if (!imported) { preview.innerHTML = ''; go.disabled = true; return; }
+  const { state, notes } = imported, sheet = state.sheets[0], used = usedExtent(sheet);
+  if (!used.rows) { go.disabled = true; preview.innerHTML = `<p class="meta">${pdfPages ? 'No table text was found in that PDF. Scanned pages and photos cannot be read; download the Excel (.xlsx) version from Google Sheets instead.' : 'No data found in that file.'}</p>`; return; }
+  go.disabled = false;
+  const shown = Math.min(used.rows, 6), cols = Math.min(used.cols, 8);
+  let body = '';
+  for (let r = 0; r < shown; r++) { body += '<tr>'; for (let c = 0; c < cols; c++) body += `<td>${escapeHtml(sheet.cells[`${r},${c}`]?.v || '')}</td>`; body += '</tr>'; }
+  preview.innerHTML = `<p><strong>${state.sheets.length} ${state.sheets.length === 1 ? 'sheet' : 'sheets'}</strong>${state.sheets.length > 1 ? ` (${escapeHtml(state.sheets.map(x => x.name).join(', '))})` : ''}. First sheet: <strong>${used.rows} rows</strong> and <strong>${used.cols} columns</strong>.</p>
+    ${notes.map(n => `<p class="meta">${escapeHtml(n)}</p>`).join('')}
+    <div class="ml-scroll"><table class="ml-table ml-sample"><tbody>${body}</tbody></table></div>`;
 }
 function showImportError(message) { const el = $('mlImportError'); el.hidden = !message; el.textContent = message || ''; }
 
 export function openImport(callback) {
   onImported = callback; importedName = '';
-  importGrid = null; pdfPages = null;
-  $('mlFile').value = ''; $('mlPaste').value = ''; $('mlHeader').checked = true; $('mlGap').value = 'normal';
+  imported = null; pdfPages = null;
+  $('mlFile').value = ''; $('mlPaste').value = ''; $('mlGap').value = 'normal';
   showImportError(''); renderPreview();
   importDialog.showModal();
 }
 $('mlImportCancel').onclick = () => importDialog.close();
-$('mlHeader').onchange = renderPreview;
-$('mlGap').onchange = () => { if (pdfPages) { importGrid = gridFromPdf(); renderPreview(); } };
+$('mlGap').onchange = () => { if (pdfPages) { imported = { state: fromGrid(gridFromPdf()), notes: [] }; renderPreview(); } };
 
 $('mlPaste').addEventListener('input', e => {
   $('mlFile').value = ''; showImportError(''); pdfPages = null;
-  importGrid = e.target.value.trim() ? parseDelimited(e.target.value) : null;
+  imported = e.target.value.trim() ? { state: fromGrid(parseDelimited(e.target.value)), notes: [] } : null;
   renderPreview();
 });
 $('mlFile').addEventListener('change', async e => {
   const file = e.target.files[0];
   importedName = file?.name || '';
-  $('mlPaste').value = ''; showImportError(''); importGrid = null; pdfPages = null; renderPreview();
+  $('mlPaste').value = ''; showImportError(''); imported = null; pdfPages = null; renderPreview();
   if (!file) return;
   if (file.size > 5 * 1024 * 1024) return showImportError('That file is larger than 5 MB.');
   try {
     if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
       $('mlPreview').innerHTML = '<p class="meta">Reading the PDF…</p>';
       pdfPages = await readPdf(file);
-      importGrid = gridFromPdf();
-    } else if (/\.(xlsx|xls)$/i.test(file.name)) {
+      imported = { state: fromGrid(gridFromPdf()), notes: ['A PDF has no colors or formulas, so only the text was imported. For an exact copy, download the Excel (.xlsx) file from Google Sheets.'] };
+    } else if (/\.xlsx$/i.test(file.name)) {
+      $('mlPreview').innerHTML = '<p class="meta">Reading the Excel file…</p>';
+      imported = await importXlsx(await loadExcelJS(), await file.arrayBuffer());
+    } else if (/\.xls$/i.test(file.name)) {
       const XLSX = await loadXlsx();
       const book = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-      const sheet = book.Sheets[book.SheetNames[0]];
-      importGrid = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
+      imported = { state: fromGrid(XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1, raw: false, defval: '' })), notes: ['This older .xls format keeps text only. Save it as .xlsx first to keep colors and merged cells.'] };
     } else {
-      importGrid = parseDelimited(await file.text());
+      imported = { state: fromGrid(parseDelimited(await file.text())), notes: [] };
     }
   } catch (error) {
     showImportError(error.message || 'That file could not be read.');
@@ -100,9 +105,8 @@ $('mlFile').addEventListener('change', async e => {
   renderPreview();
 });
 $('mlImportGo').onclick = () => {
-  if (!importGrid) return;
-  const table = tableFromGrid(importGrid, importOptions());
+  if (!imported) return;
   const name = importedName.replace(/\.[^.]+$/, '').trim() || 'Imported list';
   importDialog.close();
-  onImported?.(table, name);
+  onImported?.(imported.state, name);
 };
