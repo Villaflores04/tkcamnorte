@@ -60,6 +60,10 @@ export function categoryLabel(id) {
 }
 
 const ICONS = {
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-4-4m4 4 4-4M5 20h14"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
   reply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 14-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/></svg>',
   chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
   checkCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
@@ -578,7 +582,8 @@ export function initShell(user, options = {}) {
     <li><a href="/announcements.html" class="${path.endsWith('/announcements.html') || path.endsWith('/announcement.html') ? 'active' : ''}">Announcements</a></li>
     <li><a href="/calendar.html" class="${path.endsWith('/calendar.html') ? 'active' : ''}">Schedule</a></li>
     <li><a href="/profile.html" class="${path.endsWith('/profile.html') ? 'active' : ''}">Account</a></li>
-    ${user.role === 'admin' ? `<li><a href="/admin.html" class="${path.endsWith('/admin.html') ? 'active' : ''}">Coordinator</a></li>` : ''}
+    ${user.role === 'admin' ? `<li><a href="/admin.html" class="${path.endsWith('/admin.html') ? 'active' : ''}">Coordinator</a></li>
+    <li><a href="/masterlist.html" class="${path.endsWith('/masterlist.html') ? 'active' : ''}">Masterlist</a></li>` : ''}
     <li><a href="/access.html">Secret code</a></li>
     <li><a href="#" id="logoutBtn">Logout</a></li>
   ` : `
@@ -595,7 +600,7 @@ export function initShell(user, options = {}) {
     location.href = '/login.html';
   });
 
-  const labels = { Home: 'home', Announcements: 'megaphone', Schedule: 'clock', Account: 'user', Coordinator: 'edit', 'Secret code': 'lock', Logout: 'arrowRight' };
+  const labels = { Home: 'home', Announcements: 'megaphone', Schedule: 'clock', Account: 'user', Coordinator: 'edit', Masterlist: 'users', 'Secret code': 'lock', Logout: 'arrowRight' };
   navLinks.querySelectorAll('a').forEach(a => { const name = a.textContent.trim(); if (labels[name]) a.innerHTML = icon(labels[name]) + '<span>' + escapeHtml(name) + '</span>'; });
   if (!document.querySelector('.skip-link')) {
     const skip = document.createElement('a'); skip.className = 'skip-link'; skip.href = '#main-content'; skip.textContent = 'Skip to content';

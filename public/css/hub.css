@@ -650,3 +650,55 @@ html.dark .owner-person img{filter:brightness(.8) saturate(.85)}
 .toolbar select{width:auto;flex:none;min-width:168px}
 .search-field{min-width:0}
 @media(max-width:760px){.toolbar{flex-wrap:nowrap}.toolbar select{min-width:0;max-width:44%}}
+
+
+/* ---------- Masterlist ---------- */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ml-page{max-width:1320px}
+.ml-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 18px}
+.ml-status{display:flex;align-items:center;gap:12px;flex:1 1 220px;min-width:0}
+.ml-actions,.ml-save{display:flex;flex-wrap:wrap;gap:8px}
+.ml-bar .btn{min-height:44px;padding:8px 14px}
+.ml-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;border-left-color:var(--danger)}
+.ml-card{padding:0;overflow:hidden}
+.ml-scroll{overflow:auto;max-height:calc(100dvh - 300px);min-height:200px;-webkit-overflow-scrolling:touch}
+.ml-table{border-collapse:separate;border-spacing:0;width:100%;font-size:.9375rem}
+.ml-table th,.ml-table td{border-bottom:1px solid var(--line);padding:0;text-align:left;background:var(--surface)}
+.ml-table thead th{position:sticky;top:0;z-index:3;background:var(--surface-2);border-bottom:2px solid var(--gold-line);font-weight:700}
+.ml-table tbody tr:nth-child(even) td,.ml-table tbody tr:nth-child(even) th{background:color-mix(in srgb,var(--surface-2) 55%,var(--surface))}
+.ml-table tbody tr:hover td,.ml-table tbody tr:hover th{background:var(--soft)}
+.ml-th{display:flex;align-items:center;min-width:170px}
+.ml-sort{flex:1;display:flex;align-items:center;gap:6px;min-height:46px;padding:0 6px 0 14px;background:none;border:0;font:inherit;font-weight:700;color:var(--ink);text-align:left}
+.ml-sort:hover{color:var(--blue)}
+.ml-arrow{font-size:.6875rem;color:var(--blue)}
+.ml-colmenu,.ml-del{display:inline-flex;align-items:center;justify-content:center;width:40px;height:44px;background:none;border:0;color:var(--muted)}
+.ml-colmenu:hover,.ml-del:hover{color:var(--blue)}
+.ml-del:hover{color:var(--danger)}
+.ml-colmenu .icon,.ml-del .icon{width:16px;height:16px}
+.ml-num{position:sticky;left:0;z-index:2;width:48px;min-width:48px;text-align:center!important;color:var(--muted);font-size:.8125rem;font-weight:600}
+.ml-table thead .ml-num{z-index:4}
+.ml-end{width:44px;min-width:44px}
+.ml-cell{display:block;width:100%;min-width:170px;min-height:46px;padding:0 14px;border:2px solid transparent;border-radius:0;background:transparent;font-size:.9375rem}
+.ml-cell:hover{border-color:transparent;background:transparent}
+.ml-cell:focus{border-color:var(--blue);background:var(--surface);box-shadow:none;outline:none}
+.ml-none{padding:28px 16px!important;text-align:center!important;color:var(--muted)}
+.ml-mode{border:0;padding:0;margin:0 0 6px}
+.ml-mode .check-row{margin:2px 0}
+.ml-preview{margin:12px 0}
+.ml-sample{font-size:.8125rem}
+.ml-sample th,.ml-sample td{padding:6px 10px;white-space:nowrap}
+.ml-sample .ml-scroll,.ml-preview .ml-scroll{max-height:200px;min-height:0;border:1px solid var(--line);border-radius:10px}
+#mlImportDialog,#mlColumnDialog{max-width:620px}
+html.dark .ml-cell,html.dark .ml-cell:hover{background:transparent}
+html.dark .ml-cell:focus{background:#0a1530}
+html.dark .ml-table th,html.dark .ml-table td{background:#0e1b34}
+html.dark .ml-table thead th{background:#13244a}
+html.dark .ml-table tbody tr:nth-child(even) td,html.dark .ml-table tbody tr:nth-child(even) th{background:#0b1730}
+html.dark .ml-table tbody tr:hover td,html.dark .ml-table tbody tr:hover th{background:#16294f}
+@media(max-width:760px){
+  .ml-bar{padding:12px}
+  .ml-actions .btn,.ml-save .btn{flex:1 1 calc(50% - 8px);padding:8px 10px;font-size:.875rem}
+  .ml-save{width:100%}
+  .ml-scroll{max-height:calc(100dvh - 260px)}
+  .ml-th,.ml-cell{min-width:150px}
+}
