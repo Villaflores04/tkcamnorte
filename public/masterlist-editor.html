@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Edit masterlist · TK Cam Norte</title>
+  <meta name="theme-color" content="#0A2048">
+  <script>(function(){try{var t=localStorage.getItem('tk-theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"><link rel="stylesheet" href="/css/hub.css"><link rel="modulepreload" href="/js/common.js"><link rel="modulepreload" href="/js/masterlist-data.js"></head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <div class="mark">TK</div>
+      <div class="brand-name">TK Cam Norte<small>Masterlist</small></div>
+    </a>
+    <div class="header-actions" id="headerActions">
+      <button class="icon-btn" id="notifyBtn" type="button" aria-label="Notifications"><span class="icon" data-icon="bell" aria-hidden="true"></span><em id="notifyBadge" hidden>0</em></button>
+      <button class="hamburger" id="hamburger" type="button" aria-label="Menu" aria-expanded="false"><span class="icon" data-icon="menu" aria-hidden="true"></span></button>
+    </div>
+    <ul class="nav-links" id="navLinks"></ul>
+  </header>
+  <main class="container ml-page">
+    <section class="page-head ml-filehead">
+      <a class="see-all" href="/masterlist.html">&larr; All files</a>
+      <label class="sr-only" for="mlName">File name</label>
+      <input id="mlName" class="ml-name" maxlength="80" autocomplete="off" placeholder="File name">
+    </section>
+
+    <div id="mlBanner" class="notice ml-banner" role="alert" hidden></div>
+
+    <section class="card ml-bar" aria-label="Masterlist actions">
+      <div class="ml-status">
+        <strong id="mlCount">Loading…</strong>
+        <span id="mlSaveState" class="badge badge-muted" role="status"></span>
+      </div>
+      <div class="ml-actions">
+        <button class="btn btn-ghost" id="mlAddRow" type="button"><span class="icon" data-icon="plus" aria-hidden="true"></span>Add row</button>
+        <button class="btn btn-ghost" id="mlAddColumn" type="button"><span class="icon" data-icon="list" aria-hidden="true"></span>Add column</button>
+        <button class="btn btn-ghost" id="mlExportCsv" type="button"><span class="icon" data-icon="download" aria-hidden="true"></span>Export CSV</button>
+        <button class="btn btn-ghost" id="mlExportXlsx" type="button"><span class="icon" data-icon="download" aria-hidden="true"></span>Export Excel</button>
+      </div>
+      <div class="ml-save">
+        <button class="btn btn-ghost" id="mlDiscard" type="button" disabled>Discard changes</button>
+        <button class="btn" id="mlSave" type="button" disabled>Save changes</button>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="search-field"><span class="icon" data-icon="search" aria-hidden="true"></span><input id="mlSearch" type="search" aria-label="Search the masterlist" placeholder="Search any column…"></div>
+    </div>
+
+    <section class="card ml-card" id="mlCard" hidden>
+      <div class="ml-scroll"><table class="ml-table" id="mlTable"></table></div>
+      <div class="pagination" id="mlPager"></div>
+    </section>
+    <section class="card empty" id="mlEmpty" hidden>
+      <h3>This file is empty</h3>
+      <div class="btn-row" style="justify-content:center"><button class="btn" id="mlEmptyAdd" type="button">Start with a blank table</button></div>
+    </section>
+  </main>
+
+  <dialog id="mlColumnDialog" class="preview-dialog">
+    <h2 id="mlColumnTitle">Add column</h2>
+    <div class="field"><label for="mlColumnName">Column name</label><input id="mlColumnName" maxlength="80" autocomplete="off"></div>
+    <p id="mlColumnError" class="form-error" hidden role="alert"></p>
+    <div class="btn-row"><button class="btn" id="mlColumnSave" type="button">Save</button><button class="btn btn-ghost" id="mlColumnCancel" type="button">Cancel</button><button class="btn btn-danger" id="mlColumnDelete" type="button" hidden>Delete column</button></div>
+  </dialog>
+
+  <div id="bottomNavHost"></div>
+  <script type="module" src="/js/masterlist-editor.js"></script>
+</body>
+</html>

@@ -103,3 +103,18 @@ create table if not exists public.masterlist (
   updated_by uuid references public.users(id) on delete set null
 );
 alter table public.masterlist enable row level security;
+
+-- Masterlist files (see migrations/010_masterlist_files.sql)
+create table if not exists public.masterlist_files (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  columns jsonb not null default '[]'::jsonb,
+  rows jsonb not null default '[]'::jsonb,
+  row_count integer not null default 0,
+  column_count integer not null default 0,
+  preview jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  updated_by uuid references public.users(id) on delete set null
+);
+alter table public.masterlist_files enable row level security;
