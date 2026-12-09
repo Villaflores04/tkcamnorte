@@ -36,13 +36,13 @@ body.sh-body-page,body.sh-body-page:not(.auth-page){margin:0;padding:0;overflow:
 .sh-fx input{flex:1;min-width:0;min-height:36px;border:0;border-radius:0;padding:0 12px;background:transparent;font-size:.9375rem}
 .sh-fx input:focus{box-shadow:inset 0 0 0 2px var(--blue);background:var(--surface)}
 
-.sh-scroll{flex:1;min-height:0;overflow:auto;position:relative;background:var(--surface);outline:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+.sh-scroll{touch-action:pan-x pan-y;flex:1;min-height:0;overflow:auto;position:relative;background:var(--surface);outline:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
 .sh-inner{position:relative}
 .sh-head{position:sticky;top:0;z-index:6}
 .sh-rowline{display:flex;position:relative}
 .sh-letters .sh-cell{height:var(--sh-letter);line-height:var(--sh-letter);justify-content:center;font-size:.75rem;font-weight:600;color:var(--muted);background:var(--surface-2);cursor:pointer}
 .sh-letters .sh-cell.is-col{background:var(--soft);color:var(--soft-ink)}
-.sh-cell{flex:none;width:var(--sh-col);height:var(--sh-row);line-height:calc(var(--sh-row) - 1px);padding:0 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.9375rem;color:var(--ink);box-sizing:border-box;position:relative;cursor:cell}
+.sh-cell{flex:none;width:var(--sh-col);height:var(--sh-row);line-height:calc(var(--sh-row) - 1px);padding:0 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:calc(.9375rem*var(--z,1));color:var(--ink);box-sizing:border-box;position:relative;cursor:cell}
 .sh-names .sh-cell{font-weight:700;background:var(--soft);color:var(--soft-ink);border-bottom:2px solid var(--gold-line)}
 .sh-num{position:sticky;left:0;z-index:3;width:var(--sh-num);padding:0;text-align:center;color:var(--muted);font-size:.75rem;font-weight:600;background:var(--surface-2);cursor:pointer}
 .sh-letters .sh-num,.sh-names .sh-num{z-index:7}
@@ -64,7 +64,6 @@ body.sh-body-page,body.sh-body-page:not(.auth-page){margin:0;padding:0;overflow:
 .sh-selinfo{color:var(--soft-ink);font-weight:600}
 .sh-hint{margin-left:auto}
 @media (max-width:720px){
-  :root{--sh-row:40px;--sh-col:140px;--sh-num:44px}
   .sh-hint{display:none}
   .sh-find input{width:110px}
   .sh-top-actions .btn-ghost{display:none}
@@ -85,3 +84,4 @@ html.dark .sh-fx,html.dark .sh-fx input{background:#0e1b34}
 html.dark .sh-fx input:focus{background:#0a1530}
 @media (prefers-reduced-motion:no-preference){.sh-cell{transition:background-color .08s}}
 @media (min-width:721px){.sh-tools{flex-wrap:wrap;overflow-x:visible}}
+.sh-zoom button{min-width:34px;font-size:.9375rem}.sh-zoom #shZoomLabel{min-width:52px;font-size:.8125rem}
