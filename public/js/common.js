@@ -5,10 +5,29 @@ const pendingGets = new Map();
 let communitySnapshot = null;
 let dataGeneration = 0;
 
+const HUB_CACHE_KEY = 'tk-hub';
+const HUB_CACHE_MAX_AGE = 10 * 60 * 1000;
+const tokenTag = () => (getToken() || '').slice(-16);
+
 export function invalidateCommunityData() {
   communitySnapshot = null;
   pendingGets.clear();
   dataGeneration++;
+  try { sessionStorage.removeItem(HUB_CACHE_KEY); } catch {}
+}
+
+// The last announcements payload this tab saw, so a page can paint at once and refresh quietly.
+// Only for the same sign-in, and dropped after any change the member makes.
+export function peekCommunityData() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(HUB_CACHE_KEY) || 'null');
+    if (!saved || saved.tag !== tokenTag() || Date.now() - saved.at > HUB_CACHE_MAX_AGE) return null;
+    return saved.data;
+  } catch { return null; }
+}
+
+function rememberCommunityData(data) {
+  try { sessionStorage.setItem(HUB_CACHE_KEY, JSON.stringify({ tag: tokenTag(), at: Date.now(), data })); } catch {}
 }
 
 export function getCommunityData({ force = false } = {}) {
@@ -18,6 +37,7 @@ export function getCommunityData({ force = false } = {}) {
   snapshot.promise = apiJson('/announcements?resource=hub').then(result => {
     snapshot.pending = false;
     snapshot.expires = Date.now() + 15000;
+    if (result.ok && communitySnapshot === snapshot) rememberCommunityData(result.data);
     if (!result.ok && communitySnapshot === snapshot) communitySnapshot = null;
     return result;
   });
@@ -203,10 +223,24 @@ export async function refreshSession() {
   return data;
 }
 
+// Checks the saved account with the server without making the page wait for it.
+// A rejected session is already redirected to sign-in by apiFetch.
+async function verifySessionInBackground(role) {
+  const fresh = await refreshSession();
+  if (fresh && role === 'admin' && fresh.role !== 'admin') location.href = '/';
+}
+
 export async function requireAuth(role) {
   if (!getToken()) {
     location.href = '/login.html';
     return null;
+  }
+  // Known account on this device: show the page now and confirm in the background.
+  // The server still checks the token on every request, so this only affects what is drawn first.
+  const saved = getUser();
+  if (saved?.id && (role !== 'admin' || saved.role === 'admin')) {
+    verifySessionInBackground(role);
+    return saved;
   }
   const user = await refreshSession();
   if (!user) {
@@ -568,7 +602,23 @@ export function initShell(user, options = {}) {
     document.body.prepend(skip); const main = document.querySelector('main'); if (main) { main.id = 'main-content'; main.tabIndex = -1; }
   }
   hydrateIcons(document);
+  warmNextPages();
   if (options.loadNotifications !== false) loadNotifications();
+}
+
+// Chrome and Edge can load the main pages in the background when a link is hovered or touched,
+// so opening them feels instant. Other browsers ignore this. Announcement pages are left out
+// because opening one marks it as read.
+function warmNextPages() {
+  if (document.querySelector('script[type="speculationrules"]')) return;
+  if (!HTMLScriptElement.supports?.('speculationrules')) return;
+  const rules = document.createElement('script');
+  rules.type = 'speculationrules';
+  rules.textContent = JSON.stringify({ prerender: [{
+    where: { and: [{ href_matches: '/*' }, { or: [{ href_matches: '/' }, { href_matches: '/announcements.html' }, { href_matches: '/calendar.html' }, { href_matches: '/profile.html' }, { href_matches: '/groups.html' }] }] },
+    eagerness: 'moderate'
+  }] });
+  document.head.appendChild(rules);
 }
 
 applyTheme(currentTheme());
@@ -578,14 +628,21 @@ export async function loadNotifications() {
   const list = document.getElementById('notifyList');
   const badge = document.getElementById('notifyBadge');
   if (!list) return;
+  const cached = peekCommunityData();
+  if (cached?.trackingAvailable) paintNotifications(cached, list, badge);
   const result = await getCommunityData();
   if (!result.ok || !result.data.trackingAvailable) {
+    if (cached?.trackingAvailable) return;
     list.innerHTML = '<p class="meta">Updates could not be loaded. Open Announcements to try again.</p>';
     if (badge) badge.hidden = true;
     return;
   }
-  const read = new Map(result.data.receipts.map(r => [r.announcement_id, r.read_version]));
-  const unread = result.data.announcements.filter(p => !isCurrent(read.get(p.id), p));
+  paintNotifications(result.data, list, badge);
+}
+
+function paintNotifications(data, list, badge) {
+  const read = new Map(data.receipts.map(r => [r.announcement_id, r.read_version]));
+  const unread = data.announcements.filter(p => !isCurrent(read.get(p.id), p));
   if (badge) { badge.textContent = unread.length > 99 ? '99+' : String(unread.length); badge.hidden = unread.length === 0; }
   list.innerHTML = unread.length ? unread.slice(0, 30).map(a => `
     <a class="notify-item" href="/announcement.html?id=${encodeURIComponent(a.id)}">
@@ -607,34 +664,35 @@ export function renderReactions(announcement) {
 
 const pendingReactions = new Set();
 
+function paintReaction(button, liked, count) {
+  button.classList.toggle('active', liked);
+  button.setAttribute('aria-pressed', String(liked));
+  const em = button.querySelector('em');
+  if (em) em.textContent = Math.max(0, count);
+}
+
+// The like shows at once; the server answer only corrects it if something went wrong.
 export async function toggleReaction(announcementId, type, rowEl) {
   const key = `${announcementId}:${type}`;
   if (pendingReactions.has(key)) return;
-  pendingReactions.add(key);
   const button = rowEl?.querySelector(`.rx-btn[data-rx="${CSS.escape(type)}"]`);
-  if (button) button.disabled = true;
+  const wasLiked = button?.classList.contains('active') || false;
+  const wasCount = Number(button?.querySelector('em')?.textContent) || 0;
+  pendingReactions.add(key);
+  if (button) paintReaction(button, !wasLiked, wasCount + (wasLiked ? -1 : 1));
   try {
     const { ok, data, error } = await apiJson('/reactions', {
       method: 'POST',
       body: JSON.stringify({ announcementId, type })
     });
     if (!ok) {
-      showToast(error || 'Could not save your reaction. Please try again.', 'error');
+      if (button) paintReaction(button, wasLiked, wasCount);
+      showToast(error || 'Could not save your like. Please try again.', 'error');
       return;
     }
-    if (rowEl) {
-      rowEl.querySelectorAll('.rx-btn').forEach((btn) => {
-        const t = btn.dataset.rx;
-        const active = data.mine === t;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-pressed', String(active));
-        const em = btn.querySelector('em');
-        if (em) em.textContent = data[t] || 0;
-      });
-    }
+    if (button) paintReaction(button, data.mine === type, data[type] || 0);
   } finally {
     pendingReactions.delete(key);
-    if (button) button.disabled = false;
   }
 }
 

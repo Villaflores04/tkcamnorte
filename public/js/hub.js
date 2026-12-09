@@ -1,4 +1,4 @@
-import { requireAuth, initShell, apiJson, escapeHtml as esc, formatDate, categoryLabel, CATEGORIES, bottomNav, firstName, coverOf, icon, renderReactions, bindReactions, avatarUrl, relativeTime, getCommunityData, getToken } from './common.js';
+import { requireAuth, initShell, apiJson, escapeHtml as esc, formatDate, categoryLabel, CATEGORIES, bottomNav, firstName, coverOf, icon, renderReactions, bindReactions, avatarUrl, relativeTime, getCommunityData, peekCommunityData, getToken } from './common.js';
 import { activityStatus, todayKey, isCurrent, scheduleEntries } from './dates.js';
 // Start the protected data request while the current account is being verified.
 let initialCommunity = getToken() ? getCommunityData() : null;
@@ -78,23 +78,32 @@ function renderDashboard() {
     return `<a class="agenda-item" href="${postUrl(e.post)}"><div class="agenda-date">${date.toLocaleDateString('en-PH',{month:'short',timeZone:'Asia/Manila'})}<strong>${Number(e.date.slice(-2))}</strong></div><div><h4>${esc(e.post.title)}</h4><p>${e.kind}${e.kind === 'Activity' && e.post.call_time ? ', ' + esc(e.post.call_time.slice(0,5)) + ' PHT' : ''}</p></div></a>`;
   }).join('') || '<p class="meta" style="margin-bottom:18px">No upcoming dates yet.</p>';
 }
-async function load() {
-  const result = await (initialCommunity || getCommunityData({ force: true }));
-  initialCommunity = null;
-  if (!result.ok) {
-    document.getElementById('announcementsList').innerHTML = `<div class="card empty"><h3>Unable to load announcements</h3><p>${esc(result.error)}</p><button class="btn" id="retry">Try again</button></div>`;
-    document.getElementById('retry').onclick = load;
-    if (home) document.getElementById('upcomingList').textContent = 'Schedule is unavailable until announcements load.';
-    return;
-  }
-  posts = result.data.announcements || []; tracking = result.data.trackingAvailable;
-  receipts = new Map((result.data.receipts || []).map(r => [r.announcement_id,r]));
+function showCommunity(data) {
+  posts = data.announcements || []; tracking = data.trackingAvailable;
+  receipts = new Map((data.receipts || []).map(r => [r.announcement_id,r]));
   if (!home) {
     for (const option of document.querySelectorAll('#viewFilter option')) if (['unread','action'].includes(option.value)) option.disabled = !tracking;
     if (!tracking && ['unread','action'].includes(view)) { view = 'all'; document.getElementById('viewFilter').value = view; }
   }
   if (home) renderDashboard();
   render();
+}
+let shownSnapshot = '';
+async function load() {
+  // Paint what this tab saw last, then replace it with fresh data once it arrives.
+  const cached = peekCommunityData();
+  if (cached) { shownSnapshot = JSON.stringify(cached); showCommunity(cached); }
+  const result = await (initialCommunity || getCommunityData({ force: true }));
+  initialCommunity = null;
+  if (!result.ok) {
+    if (cached) return;
+    document.getElementById('announcementsList').innerHTML = `<div class="card empty"><h3>Unable to load announcements</h3><p>${esc(result.error)}</p><button class="btn" id="retry">Try again</button></div>`;
+    document.getElementById('retry').onclick = load;
+    if (home) document.getElementById('upcomingList').textContent = 'Schedule is unavailable until announcements load.';
+    return;
+  }
+  const fresh = JSON.stringify(result.data);
+  if (fresh !== shownSnapshot) { shownSnapshot = fresh; showCommunity(result.data); }
 }
 if (home) {
   document.getElementById('welcomeName').textContent = firstName(user);
