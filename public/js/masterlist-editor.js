@@ -17,9 +17,32 @@ if (!user) throw new Error('auth');
 
 const $ = id => document.getElementById(id);
 const scroller = $('sheet'), inner = $('shInner');
-const css = name => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
 let ROW_H = 36, LETTER_H = 24, NUM_W = 52, COL_W = 164;
-function readSizes() { ROW_H = css('--sh-row') || 36; LETTER_H = css('--sh-letter') || 24; NUM_W = css('--sh-num') || 52; COL_W = css('--sh-col') || 164; }
+let zoom = 1;
+try { zoom = clampZoom(parseFloat(localStorage.getItem('tk-sheet-zoom')) || 1); } catch { zoom = 1; }
+function clampZoom(v) { return Math.round(Math.max(0.5, Math.min(2, v)) * 100) / 100; }
+// Sizes are set here (base size x zoom) and used by both the drawing code and the stylesheet.
+function readSizes() {
+  const phone = matchMedia('(max-width: 720px)').matches;
+  const base = phone ? { row: 40, col: 140, num: 44 } : { row: 36, col: 164, num: 52 };
+  ROW_H = Math.round(base.row * zoom); COL_W = Math.round(base.col * zoom); NUM_W = Math.round(base.num * zoom); LETTER_H = Math.round(24 * Math.max(zoom, .75));
+  const style = document.documentElement.style;
+  style.setProperty('--sh-row', ROW_H + 'px'); style.setProperty('--sh-col', COL_W + 'px'); style.setProperty('--sh-num', NUM_W + 'px');
+  style.setProperty('--sh-letter', LETTER_H + 'px'); style.setProperty('--z', zoom);
+  const label = $('shZoomLabel'); if (label) label.textContent = Math.round(zoom * 100) + '%';
+}
+function setZoom(value) {
+  const next = clampZoom(value);
+  if (next === zoom) return;
+  // keep the top-left of what you are looking at in place
+  const cx = scroller.scrollLeft / COL_W, cy = scroller.scrollTop / ROW_H;
+  zoom = next;
+  try { localStorage.setItem('tk-sheet-zoom', String(zoom)); } catch { /* optional */ }
+  readSizes();
+  scroller.scrollLeft = cx * COL_W;
+  scroller.scrollTop = cy * ROW_H;
+  render();
+}
 readSizes();
 
 let st = { columns: [], rows: [] };          // the sheet being edited (never changed in place)
@@ -311,6 +334,25 @@ $('shColDel').onclick = () => {
 const sortBy = dir => { commit(M.sortByColumn(st, focus.c, dir)); scroller.focus({ preventScroll: true }); };
 $('shSortAsc').onclick = () => sortBy('asc');
 $('shSortDesc').onclick = () => sortBy('desc');
+
+// ---------- zoom ----------
+$('shZoomIn').onclick = () => setZoom(zoom + 0.1);
+$('shZoomOut').onclick = () => setZoom(zoom - 0.1);
+$('shZoomLabel').onclick = () => setZoom(1);
+scroller.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); } }, { passive: false });
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.target.id === 'mlName') return;
+  if (e.key === '=' || e.key === '+') { e.preventDefault(); setZoom(zoom + 0.1); }
+  else if (e.key === '-') { e.preventDefault(); setZoom(zoom - 0.1); }
+  else if (e.key === '0') { e.preventDefault(); setZoom(1); }
+});
+let pinch = null;   // two fingers: spread to zoom in, pinch to zoom out
+const gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+scroller.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = { start: gap(e.touches), zoom }; }, { passive: true });
+scroller.addEventListener('touchmove', e => {
+  if (e.touches.length === 2 && pinch) { e.preventDefault(); setZoom(pinch.zoom * gap(e.touches) / pinch.start); }
+}, { passive: false });
+scroller.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
 
 // ---------- find ----------
 function jumpToMatch(step) {
