@@ -709,3 +709,30 @@ html.dark .ml-table tbody tr:hover td,html.dark .ml-table tbody tr:hover th{back
 html.dark .ml-table .ml-cell,html.dark .ml-table .ml-cell:hover{border-color:transparent}
 html.dark .ml-table .ml-cell:focus{border-color:var(--blue)}
 @media(max-width:760px){.ml-status{flex-basis:100%}.ml-save{width:100%}}
+
+/* ---------- Masterlist home: file cards ---------- */
+.ml-hubhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px}
+.ml-hubhead .ml-actions .btn{min-height:44px}
+.ml-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.ml-file{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;transition:border-color .15s,transform .15s}
+.ml-file:hover{border-color:var(--blue);transform:translateY(-2px)}
+.ml-file-open{display:block;color:var(--ink)}
+.ml-file-open:hover{text-decoration:none}
+.ml-thumb-wrap{height:132px;overflow:hidden;background:var(--surface-2);border-bottom:1px solid var(--line);padding:12px 12px 0}
+.ml-thumb{width:100%;border-collapse:collapse;font-size:.6875rem;background:var(--surface);table-layout:fixed;box-shadow:0 1px 3px #0003}
+.ml-thumb th,.ml-thumb td{border:1px solid var(--line);padding:5px 6px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--muted)}
+.ml-thumb th{background:var(--soft);color:var(--soft-ink);font-weight:700}
+.ml-thumb-empty{display:grid;place-items:center;height:100%;color:var(--muted);font-size:.875rem}
+.ml-file-info{display:flex;flex-direction:column;gap:2px;padding:12px 14px 14px;padding-right:76px}
+.ml-file-info strong{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml-file-delete{position:absolute;right:8px;bottom:8px;min-height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--danger);font-size:.8125rem;font-weight:700}
+.ml-file-delete:hover{background:var(--danger-soft)}
+.ml-filehead{display:flex;flex-direction:column;gap:6px}
+.ml-name{max-width:560px;font:700 clamp(1.4rem,1.2rem + .8vw,1.8rem)/1.2 var(--font-display);border-color:transparent;background:transparent;padding:4px 10px;margin-left:-10px;min-height:48px}
+.ml-name:hover,.ml-name:focus{background:var(--surface)}
+html.dark .ml-name{background:transparent}
+html.dark .ml-name:hover,html.dark .ml-name:focus{background:#0a1530}
+html.dark .ml-thumb-wrap{background:#0b1730}
+html.dark .ml-thumb,html.dark .ml-file{background:#0e1b34}
+@media(max-width:760px){.ml-files{grid-template-columns:1fr 1fr;gap:12px}.ml-thumb-wrap{height:104px}.ml-file-info{padding-right:14px;padding-bottom:50px}.ml-hubhead .ml-actions{width:100%}.ml-hubhead .ml-actions .btn{flex:1}}
+@media(max-width:420px){.ml-files{grid-template-columns:1fr}}

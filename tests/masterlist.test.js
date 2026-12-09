@@ -55,3 +55,16 @@ test('the server rejects bad masterlists and trims good ones', () => {
   const ok = cleanMasterlist({ columns: [{ id: 'a', name: ' Name ' }], rows: [{ id: 'r1', cells: { a: '  Ana ', zzz: 'ignored' } }] });
   assert.deepEqual(ok.value, { columns: [{ id: 'a', name: 'Name' }], rows: [{ id: 'r1', cells: { a: 'Ana' } }] });
 });
+
+test('file names are trimmed and required; cards summarize the top-left corner', async () => {
+  const { cleanFileName, summarize } = await import('../api/_lib/masterlist.js');
+  assert.deepEqual(cleanFileName('  Choir   2026 '), { name: 'Choir 2026' });
+  assert.ok(cleanFileName('   ').error);
+  const columns = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id, name: id.toUpperCase() }));
+  const rows = Array.from({ length: 6 }, (_, i) => ({ id: 'r' + i, cells: { a: 'x' + i, e: 'hidden' } }));
+  const s = summarize({ columns, rows });
+  assert.equal(s.row_count, 6);
+  assert.equal(s.column_count, 5);
+  assert.equal(s.preview.length, 4);
+  assert.deepEqual(s.preview[0], ['x0', '', '', '']);
+});

@@ -37,3 +37,21 @@ export function cleanMasterlist(input) {
   }
   return { value: { columns, rows } };
 }
+
+export const MAX_FILE_NAME = 80;
+export const MAX_FILES = 100;
+
+// Returns { name } or { error }.
+export function cleanFileName(raw) {
+  const name = String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_FILE_NAME);
+  return name ? { name } : { error: 'Give the file a name.' };
+}
+
+// What the file cards show without loading the whole file: counts and the top-left corner.
+export function summarize({ columns, rows }) {
+  return {
+    row_count: rows.length,
+    column_count: columns.length,
+    preview: rows.slice(0, 4).map(row => columns.slice(0, 4).map(c => row.cells[c.id] || ''))
+  };
+}
