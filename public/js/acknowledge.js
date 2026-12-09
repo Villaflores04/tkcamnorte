@@ -23,13 +23,16 @@ async function loadMemberList(box, id, post) {
   list.innerHTML = `<p class="ack-count"><strong>${gotIt} of ${total}</strong> members got it</p><ul class="ack-list">${memberRows(members.data, responses.data, post)}</ul>`;
 }
 
-export async function renderAcknowledgment({ box, post, user, id, open = false }) {
+// `confirmed: true` skips the receipts lookup right after the member pressed Got it!.
+export async function renderAcknowledgment({ box, post, user, id, open = false, confirmed = false }) {
   if (!post?.requires_ack) { box.hidden = true; return; }
   box.hidden = false;
-  const { ok, data } = await apiJson('/announcements?resource=receipts');
-  if (!ok) { box.className = 'ack-panel'; box.innerHTML = '<p class="meta">Response tracking is unavailable. Please try again later.</p>'; return; }
-  const receipt = data.find(r => r.announcement_id === id);
-  const gotIt = isCurrent(receipt?.acknowledged_version, post);
+  let gotIt = confirmed;
+  if (!confirmed) {
+    const { ok, data } = await apiJson('/announcements?resource=receipts');
+    if (!ok) { box.className = 'ack-panel'; box.innerHTML = '<p class="meta">Response tracking is unavailable. Please try again later.</p>'; return; }
+    gotIt = isCurrent(data.find(r => r.announcement_id === id)?.acknowledged_version, post);
+  }
   const isAdmin = user.role === 'admin';
 
   box.className = `ack-panel${gotIt ? ' is-done' : ''}`;
@@ -63,7 +66,7 @@ export async function renderAcknowledgment({ box, post, user, id, open = false }
     const result = await apiJson('/announcements?resource=receipts', { method: 'POST', body: JSON.stringify({ announcementId: id, action: 'acknowledge', version: versionOf(post) }) });
     if (!result.ok) { button.disabled = false; showToast(result.error, 'error'); return; }
     showToast('Got it! Thanks for confirming.', 'success');
-    renderAcknowledgment({ box, post, user, id, open: !details.hidden });
+    renderAcknowledgment({ box, post, user, id, open: !details.hidden, confirmed: true });
   };
 
   if (isAdmin) loadMemberList(box, id, post);
