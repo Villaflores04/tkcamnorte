@@ -55,7 +55,7 @@
     </section>
     <section class="card empty" id="mlEmpty" hidden>
       <h3>No masterlist yet</h3>
-      <p>In Google Sheets choose File, Download, Comma Separated Values (.csv) or Microsoft Excel (.xlsx), then import the file here. You can also copy the cells and paste them.</p>
+      <p>In Google Sheets choose File, Download, then PDF, Excel (.xlsx) or CSV, and import the file here. You can also copy the cells and paste them. You can edit everything after importing.</p>
       <div class="btn-row" style="justify-content:center"><button class="btn" id="mlEmptyImport" type="button">Import a list</button><button class="btn btn-ghost" id="mlEmptyAdd" type="button">Start from scratch</button></div>
     </section>
   </main>
@@ -64,12 +64,17 @@
     <h2>Import a list</h2>
     <p class="meta" style="margin:6px 0 16px">Nothing is saved until you press Save changes.</p>
     <div class="field">
-      <label for="mlFile">File from Google Sheets or Excel (.xlsx, .csv)</label>
-      <input id="mlFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt">
+      <label for="mlFile">File from Google Sheets or Excel (.pdf, .xlsx, .csv)</label>
+      <input id="mlFile" type="file" accept=".pdf,.xlsx,.xls,.csv,.tsv,.txt,application/pdf">
     </div>
     <div class="field">
       <label for="mlPaste">Or paste cells copied from Google Sheets</label>
       <textarea id="mlPaste" rows="4" placeholder="Copy the cells in Google Sheets, then paste here"></textarea>
+    </div>
+    <div class="field" id="mlPdfField" hidden>
+      <label for="mlGap">Column spacing in the PDF</label>
+      <select id="mlGap"><option value="tight">Tight (columns close together)</option><option value="normal" selected>Normal</option><option value="wide">Wide (columns far apart)</option></select>
+      <p class="meta" style="margin-top:6px">If columns are joined or split wrongly in the preview, change this. You can also fix anything after importing.</p>
     </div>
     <label class="check-row"><input type="checkbox" id="mlHeader" checked>The first row has the column names</label>
     <fieldset class="ml-mode" id="mlMode">
