@@ -74,14 +74,17 @@ if (accessForm) {
     document.getElementById('toggleManagedPassword').innerHTML=icon('eye');document.getElementById('toggleManagedPassword').setAttribute('aria-label','Show password');
     document.getElementById('saveUser').textContent=user?'Save changes':'Create user';userDialog.showModal();
   }
+  const CONFIRM_WORD='confirm';
+  const typedConfirm=()=>document.getElementById('deleteUsername').value.trim().toLowerCase()===CONFIRM_WORD;
   function confirmChange(user, removing=false) {
     action={userId:user.id,removing,role:user.role==='admin'?'user':'admin',username:user.username};
     document.getElementById('confirmTitle').textContent=removing?`Delete ${user.full_name}?`:`${user.role==='admin'?'Demote':'Promote'} ${user.full_name}?`;
-    document.getElementById('confirmDescription').textContent=removing?'This removes the account and its comments, reactions, and acknowledgments. Accounts with announcement history are preserved and cannot be deleted.':user.role==='admin'?'This user will become a member and lose access to posting announcements on their next request.':'This user will become an admin and can publish, edit, and remove announcements.';
+    document.getElementById('confirmDescription').textContent=removing?'This removes the account and its comments, reactions, and acknowledgments. Announcements they posted stay, without an author name. This cannot be undone.':user.role==='admin'?'This user will become a member and lose access to posting announcements on their next request.':'This user will become an admin and can publish, edit, and remove announcements.';
     document.getElementById('deleteConfirmationField').hidden=!removing;document.getElementById('deleteUsername').value='';message('confirmError','');
     const button=document.getElementById('confirmAction');button.textContent=removing?'Delete user':'Confirm role change';button.className=removing?'btn btn-danger':'btn';button.disabled=removing;confirmDialog.showModal();
   }
-  document.getElementById('deleteUsername').oninput=e=>{document.getElementById('confirmAction').disabled=confirming||e.target.value!==action?.username;};
+  document.getElementById('deleteUsername').oninput=()=>{document.getElementById('confirmAction').disabled=confirming||!typedConfirm();};
+  document.getElementById('deleteUsername').onkeydown=e=>{if(e.key==='Enter'&&typedConfirm()){e.preventDefault();document.getElementById('confirmAction').click();}};
   document.getElementById('ownerUsers').onclick=e=>{
     const edit=e.target.closest('[data-edit-user]'),remove=e.target.closest('[data-delete-user]'),role=e.target.closest('[data-role-user]');
     if(edit)openEditor(find(edit.dataset.editUser));
@@ -100,13 +103,13 @@ if (accessForm) {
     } finally {saving=false;button.disabled=false;}
   };
   document.getElementById('confirmAction').onclick=async()=>{
-    if(confirming||!action)return;if(action.removing&&document.getElementById('deleteUsername').value!==action.username)return;
+    if(confirming||!action)return;if(action.removing&&!typedConfirm())return;
     confirming=true;const button=document.getElementById('confirmAction');button.disabled=true;message('confirmError','');
     try {
       const result=await request(ENDPOINT,{method:action.removing?'DELETE':'PATCH',body:JSON.stringify({userId:action.userId,...(action.removing?{}:{role:action.role})})});if(locked(result))return;
       if(!result.ok){message('confirmError',result.error);return;}
       confirmDialog.close();showToast(action.removing?'User deleted.':'Role updated.','success');await loadUsers();
-    } finally {confirming=false;button.disabled=action?.removing&&document.getElementById('deleteUsername').value!==action.username;}
+    } finally {confirming=false;button.disabled=!!action?.removing&&!typedConfirm();}
   };
   document.getElementById('addUser').onclick=()=>openEditor();
   document.getElementById('closeUserDialog').onclick=()=>{if(!saving)userDialog.close();};document.getElementById('cancelUserDialog').onclick=()=>{if(!saving)userDialog.close();};

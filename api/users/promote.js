@@ -59,7 +59,7 @@ export default async function handler(req, res) {
       // One delete statement: FK cascades remove dependent rows together, or the entire
       // statement fails for accounts referenced by announcement history. Never pre-delete.
       const { data, error } = await supabase.from('users').delete().eq('id', body.userId).select('id');
-      if (error?.code === '23503') return res.status(409).json({ error: 'This account has announcement history and must be kept to preserve the records. If it is an admin, you can demote it to Member.' });
+      if (error?.code === '23503') return res.status(409).json({ error: 'This account still has announcements linked to it. Run migrations/008_delete_authors.sql in Supabase once, then try again. Until then you can demote an admin to Member instead.' });
       if (error) return res.status(503).json({ error: 'Unable to delete this user. No partial deletion was performed.' });
       if (!data?.length) return res.status(404).json({ error: 'This user no longer exists.' });
       return res.status(200).json({ success: true, deleted: true });
