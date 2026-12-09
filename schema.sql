@@ -93,3 +93,13 @@ on conflict (id) do nothing;
 
 -- Refresh Supabase's API schema cache so new columns are visible immediately.
 notify pgrst, 'reload schema';
+
+-- Masterlist (see migrations/009_masterlist.sql)
+create table if not exists public.masterlist (
+  id integer primary key default 1 check (id = 1),
+  columns jsonb not null default '[]'::jsonb,
+  rows jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references public.users(id) on delete set null
+);
+alter table public.masterlist enable row level security;
