@@ -45,6 +45,21 @@
         <div class="field"><label for="deadlineDate">Deadline</label><input id="deadlineDate" type="date"></div>
       </div>
       <div class="form-grid">
+        <div class="field"><label for="boardKind">Corkboard note color</label>
+          <select id="boardKind">
+            <option value="">Automatic (from category)</option>
+            <option value="red">Red: deadline</option>
+            <option value="blue">Blue: contribution</option>
+            <option value="yellow">Yellow: reminder or event</option>
+            <option value="green">Green: sign-off</option>
+            <option value="cream">Cream: general announcement</option>
+          </select>
+        </div>
+        <div class="field"><label for="priority">Priority</label>
+          <select id="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select>
+        </div>
+      </div>
+      <div class="form-grid">
         <div class="field"><label for="startsAt">Start date</label><input id="startsAt" type="date"></div>
         <div class="field"><label for="endsAt">End date</label><input id="endsAt" type="date"></div>
       </div>
@@ -103,8 +118,9 @@ import {requireAuth,initShell,apiJson,uploadFiles,escapeHtml,formatDate,category
 const user = await requireAuth('admin'); if (!user) throw new Error('auth'); initShell(user);
 const params = new URLSearchParams(location.search);
 let publishing = false;
+let boardFieldsKnown = false;
 const draftKey = 'tk-draft-' + user.id;
-const draftFields = ['editId','title','content','category','deadlineDate','startsAt','endsAt','venue','callTime'];
+const draftFields = ['editId','title','content','category','deadlineDate','startsAt','endsAt','venue','callTime','boardKind','priority'];
 const form = document.getElementById('announcementForm');
 document.getElementById('saveDraftBtn').onclick = () => {
   const draft = Object.fromEntries(draftFields.map(id => [id,document.getElementById(id).value]));
@@ -113,7 +129,7 @@ document.getElementById('saveDraftBtn').onclick = () => {
 };
 if (!params.get('edit')) {
   try { const draft = JSON.parse(localStorage.getItem(draftKey)); if (draft) {
-    draftFields.forEach(id => document.getElementById(id).value = draft[id] || '');
+    draftFields.forEach(id => document.getElementById(id).value = draft[id] || (id === 'priority' ? 'normal' : ''));
     document.getElementById('isPinned').checked = !!draft.isPinned; document.getElementById('requiresAck').checked = !!draft.requiresAck;
     if (draft.editId) { document.getElementById('composeTitle').textContent = 'Edit announcement'; document.getElementById('saveBtn').textContent = 'Save changes'; }
     document.getElementById('draftStatus').textContent = 'Saved draft restored. Select attachments again before publishing.';
@@ -321,6 +337,9 @@ async function loadOne(id) {
   document.getElementById('venue').value = data.venue || '';
   document.getElementById('callTime').value = data.call_time || '';
   document.getElementById('requiresAck').checked = Boolean(data.requires_ack);
+  boardFieldsKnown = 'board_kind' in data;
+  document.getElementById('boardKind').value = data.board_kind || '';
+  document.getElementById('priority').value = data.priority || 'normal';
   voiceReset(data.voice_url || null);
   hidePublishSuccess();
   document.getElementById('composeTitle').textContent = 'Edit announcement';
@@ -370,6 +389,10 @@ document.getElementById('announcementForm').addEventListener('submit', async (e)
     callTime: document.getElementById('callTime').value || null,
     requiresAck: document.getElementById('requiresAck').checked
   };
+  // Sent only when set (or when this post already has them), so publishing keeps working until migration 012 has been run.
+  const boardKind = document.getElementById('boardKind').value, priority = document.getElementById('priority').value;
+  if (boardKind || boardFieldsKnown) payload.boardKind = boardKind || null;
+  if (priority !== 'normal' || boardFieldsKnown) payload.priority = priority;
   if (attachments) payload.attachments = attachments;
   if (coverImageUrl) payload.coverImageUrl = coverImageUrl;
   try { await voiceUploadForPayload(payload); } catch (err) { return setFormError('formError', err.message); }

@@ -9,6 +9,8 @@ export function validateAnnouncement(body) {
   if (body.startsAt && body.endsAt && body.endsAt < body.startsAt) return 'End date must be on or after the start date.';
   if (body.callTime && !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(body.callTime)) return 'Choose a valid call time.';
   if (body.callTime && !body.startsAt) return 'A call time needs an activity date.';
+  if (body.boardKind !== undefined && body.boardKind !== null && body.boardKind !== '' && !['red', 'blue', 'yellow', 'green', 'cream'].includes(body.boardKind)) return 'Choose a valid board color.';
+  if (body.priority !== undefined && !['low', 'normal', 'high'].includes(body.priority)) return 'Choose a valid priority.';
   if (body.venue && String(body.venue).length > 250) return 'Venue must be 250 characters or fewer.';
   if (body.attachments !== undefined && (!Array.isArray(body.attachments) || body.attachments.length > 8)) return 'Attach up to 8 files.';
   if (body.voiceDuration !== undefined && body.voiceDuration !== null && (!Number.isInteger(body.voiceDuration) || body.voiceDuration < 0 || body.voiceDuration > 900)) return 'A voice message can be up to 15 minutes long.';

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Corkboard · TK Cam Norte</title>
+  <meta name="theme-color" content="#0e47ad">
+  <script>(function(){try{var t=localStorage.getItem('tk-theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"><link rel="stylesheet" href="/css/hub.css"><link rel="stylesheet" href="/css/corkboard.css"><link rel="modulepreload" href="/js/common.js"><link rel="modulepreload" href="/js/board.js"></head>
+<body data-page="corkboard">
+  <header class="topbar"><a class="brand" href="/"><div class="mark">TK</div><div class="brand-name">TK Cam Norte<small>Corkboard</small></div></a><div class="header-actions" id="headerActions"><button class="icon-btn" id="notifyBtn" type="button" aria-label="Notifications"><span class="icon" data-icon="bell"></span><em id="notifyBadge" hidden>0</em></button><button class="hamburger" id="hamburger" type="button" aria-label="Menu" aria-expanded="false"><span class="icon" data-icon="menu"></span></button></div><ul class="nav-links" id="navLinks"></ul></header>
+
+  <main class="cb-page">
+    <section class="cb-head">
+      <div><h1>Corkboard</h1><p id="cbSummary" class="meta" aria-live="polite">Loading…</p></div>
+      <div class="cb-head-actions">
+        <div class="cb-seg" role="group" aria-label="View">
+          <button type="button" id="viewBoard" aria-pressed="true">Board</button>
+          <button type="button" id="viewList" aria-pressed="false">List</button>
+        </div>
+        <a class="btn" id="cbNew" href="/admin.html" hidden>New note</a>
+      </div>
+    </section>
+    <div class="cb-tools">
+      <div class="search-field"><span class="icon" data-icon="search"></span><input id="cbSearch" type="search" aria-label="Search the corkboard" placeholder="Search notes, venues, people…" autocomplete="off"></div>
+      <label class="cb-toggle"><input type="checkbox" id="cbMine"><span>Needs my response</span></label>
+    </div>
+    <div id="cbChips" class="cb-chips" role="group" aria-label="Note colors"></div>
+
+    <section class="cb-stage" aria-label="Corkboard">
+      <div id="cbViewport" class="cb-viewport" tabindex="0" aria-label="Corkboard notes. Scroll to see more.">
+        <div id="cbSizer" class="cb-sizer"><div id="cbCanvas" class="cb-canvas"><p class="cb-loading">Loading notes…</p></div></div>
+      </div>
+      <div id="cbZoom" class="cb-zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+        <button type="button" id="zoomLabel" aria-label="Fit to screen" title="Fit to screen">100%</button>
+        <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+      </div>
+    </section>
+    <div id="cbList" class="cb-list" hidden></div>
+  </main>
+
+  <div id="cbSheet" class="cb-sheet" hidden>
+    <div class="cb-sheet-scrim" data-close="1"></div>
+    <section class="cb-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="cbSheetTitle" tabindex="-1">
+      <button type="button" class="cb-sheet-close" data-close="1" aria-label="Close">×</button>
+      <div id="cbSheetBody"></div>
+    </section>
+  </div>
+  <div id="bottomNavHost"></div>
+  <script type="module" src="/js/corkboard.js"></script>
+</body>
+</html>
