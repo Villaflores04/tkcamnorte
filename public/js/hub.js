@@ -53,7 +53,7 @@ function renderDashboard() {
   const featureLabel = next ? 'Your next activity' : focus ? 'In the spotlight' : 'Your community space';
   const featureTitle = focus ? focus.title : 'Connected in purpose. Ready to serve.';
   const featureCopy = focus ? (focus.content || '').replace(/\s+/g, ' ').slice(0, 130) + ((focus.content || '').length > 130 ? '…' : '') : 'A shared place for the updates, preparations, and moments that bring us together.';
-  const featureLink = focus ? postUrl(focus) : '/announcements.html';
+  const featureLink = focus ? postUrl(focus) : '/corkboard.html';
   const ticketDate = focus?.starts_at ? new Date(focus.starts_at.slice(0,10) + 'T12:00:00+08:00') : null;
   const fmt = o => ticketDate.toLocaleDateString('en-PH', { ...o, timeZone: 'Asia/Manila' });
   const ticket = ticketDate ? `<aside class="ticket" aria-label="Date and place"><div class="ticket-date"><span class="ticket-month">${esc(fmt({month:'long'}))}</span><span class="ticket-day">${Number(focus.starts_at.slice(8,10))}</span><span class="ticket-weekday">${esc(fmt({weekday:'long'}))}</span></div><div class="ticket-info">${focus.call_time ? `<div class="ticket-row"><span class="ticket-label">Call time</span><span class="ticket-value">${esc(focus.call_time.slice(0,5))} PHT</span></div>` : ''}${focus.venue ? `<div class="ticket-row"><span class="ticket-label">Venue</span><span class="ticket-value">${esc(focus.venue)}</span></div>` : ''}</div></aside>` : '';
@@ -64,7 +64,7 @@ function renderDashboard() {
         <h2>${esc(featureTitle)}</h2>
         <p class="feature-description">${esc(featureCopy)}</p>
         ${focus && !ticket ? eventMeta(focus) : ''}
-        <div class="feature-actions"><a class="btn btn-yellow" href="${featureLink}">${next ? 'View activity details' : focus ? 'Read announcement' : 'Explore announcements'} ${icon('arrowRight')}</a><a class="feature-secondary" href="/calendar.html">Open schedule ${icon('clock')}</a></div>
+        <div class="feature-actions"><a class="btn btn-yellow" href="${featureLink}">${next ? 'View activity details' : focus ? 'Read announcement' : 'Explore Corkboard'} ${icon('arrowRight')}</a>${focus ? `<a class="feature-secondary" href="/corkboard.html">Explore Corkboard ${icon('pin')}</a>` : `<a class="feature-secondary" href="/calendar.html">Open schedule ${icon('clock')}</a>`}</div>
       </div>
       ${ticket}
     </section>

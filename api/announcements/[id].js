@@ -64,6 +64,8 @@ export default async function handler(req, res) {
     if (req.body.venue !== undefined) updates.venue = String(req.body.venue || '').trim() || null;
     if (req.body.callTime !== undefined) updates.call_time = req.body.callTime || null;
     if (req.body.requiresAck !== undefined) updates.requires_ack = Boolean(req.body.requiresAck);
+    if (req.body.boardKind !== undefined) updates.board_kind = req.body.boardKind || null;
+    if (req.body.priority !== undefined) updates.priority = req.body.priority;
 
     let oldVoiceUrl = null;
     if (req.body.voiceUrl !== undefined) {

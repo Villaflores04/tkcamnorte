@@ -122,3 +122,8 @@ alter table public.masterlist_files enable row level security;
 -- Masterlist spreadsheets (see migrations/011_masterlist_workbook.sql)
 alter table public.masterlist_files add column if not exists workbook jsonb;
 notify pgrst, 'reload schema';
+
+-- Digital Corkboard (see migrations/012_corkboard.sql)
+alter table public.announcements add column if not exists board_kind text;
+alter table public.announcements add column if not exists priority text not null default 'normal';
+notify pgrst, 'reload schema';
