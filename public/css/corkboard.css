@@ -28,7 +28,9 @@
 .cb-stage{position:relative}
 .cb-viewport{position:relative;height:clamp(420px,calc(100dvh - 300px),980px);overflow:auto;border-radius:18px;border:10px solid var(--cork-edge);box-shadow:inset 0 2px 14px #0006,0 10px 30px #10213d33;background-color:var(--cork);
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .08  0 0 0 .55 0'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>"),radial-gradient(circle at 20% 15%,#d3ac74 0,transparent 55%),radial-gradient(circle at 85% 90%,#b88b53 0,transparent 55%);
-  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x pan-y;cursor:grab}
+.cb-viewport.is-panning{cursor:grabbing;user-select:none}
+.cb-viewport.is-panning .cb-note{pointer-events:none}
 .cb-viewport:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px}
 .cb-sizer{position:relative}
 .cb-canvas{position:absolute;left:0;top:0;box-sizing:border-box;width:1120px;padding:44px 40px 56px;transform-origin:0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:40px 28px;align-items:start}

@@ -103,9 +103,68 @@ function applyScale() {
   $('zoomLabel').textContent = `${Math.round(zoom * 100)}%`;
 }
 function fit() { const width = $('cbViewport').clientWidth; zoom = clamp(width / boardW, ZOOM_MIN, 1); userZoomed = false; applyScale(); }
-function setZoom(next) { zoom = clamp(Math.round(next * 100) / 100, ZOOM_MIN, ZOOM_MAX); userZoomed = true; applyScale(); }
-$('zoomIn').onclick = () => setZoom(zoom + 0.1);
-$('zoomOut').onclick = () => setZoom(zoom - 0.1);
+// Zoom while keeping the point under (cx, cy) — viewport coordinates — where it is.
+function zoomAt(next, cx, cy) {
+  const vp = $('cbViewport'), before = zoom;
+  const px = (vp.scrollLeft + cx) / before, py = (vp.scrollTop + cy) / before;
+  zoom = clamp(Math.round(next * 1000) / 1000, ZOOM_MIN, ZOOM_MAX); userZoomed = true; applyScale();
+  vp.scrollLeft = px * zoom - cx; vp.scrollTop = py * zoom - cy;
+}
+const centre = () => { const vp = $('cbViewport'); return [vp.clientWidth / 2, vp.clientHeight / 2]; };
+$('zoomIn').onclick = () => zoomAt(zoom + 0.1, ...centre());
+$('zoomOut').onclick = () => zoomAt(zoom - 0.1, ...centre());
+
+// Gestures. One finger scrolls natively; two fingers pinch; double-tap / double-click zooms;
+// Ctrl/⌘ + wheel zooms; a mouse can drag the cork to pan.
+const vpEl = $('cbViewport');
+const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const mid = t => { const r = vpEl.getBoundingClientRect(); return [(t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top]; };
+let pinch = null;
+vpEl.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = { d: dist(e.touches), z: zoom }; }, { passive: true });
+vpEl.addEventListener('touchmove', e => {
+  if (e.touches.length !== 2 || !pinch) return;
+  e.preventDefault();
+  const [cx, cy] = mid(e.touches);
+  zoomAt(pinch.z * dist(e.touches) / pinch.d, cx, cy);
+}, { passive: false });
+vpEl.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; }, { passive: true });
+vpEl.addEventListener('touchcancel', () => { pinch = null; }, { passive: true });
+
+vpEl.addEventListener('wheel', e => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  const r = vpEl.getBoundingClientRect();
+  zoomAt(zoom * Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+function toggleZoomAt(cx, cy) { if (zoom > 1.2) fit(); else zoomAt(1.6, cx, cy); }
+let lastTap = { t: 0, x: 0, y: 0 }, touchToggledAt = 0;
+vpEl.addEventListener('touchend', e => {
+  if (e.touches.length || e.changedTouches.length !== 1 || e.target.closest('.cb-note, .cb-zoom')) return;
+  const t = e.changedTouches[0], now = Date.now();
+  if (now - lastTap.t < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30) {
+    const r = vpEl.getBoundingClientRect(); toggleZoomAt(t.clientX - r.left, t.clientY - r.top); touchToggledAt = now; lastTap = { t: 0, x: 0, y: 0 };
+  } else lastTap = { t: now, x: t.clientX, y: t.clientY };
+}, { passive: true });
+vpEl.addEventListener('dblclick', e => {
+  if (e.target.closest('.cb-note, .cb-zoom') || Date.now() - touchToggledAt < 600) return; // touch already handled
+  const r = vpEl.getBoundingClientRect(); toggleZoomAt(e.clientX - r.left, e.clientY - r.top);
+});
+
+// Mouse drag to pan (ignored for touch, which scrolls natively); a drag never opens a note.
+let drag = null, dragged = false;
+vpEl.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.cb-zoom')) return;
+  drag = { x: e.clientX, y: e.clientY, sl: vpEl.scrollLeft, st: vpEl.scrollTop }; dragged = false;
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!dragged && Math.hypot(dx, dy) > 5) { dragged = true; vpEl.classList.add('is-panning'); }
+  if (dragged) { vpEl.scrollLeft = drag.sl - dx; vpEl.scrollTop = drag.st - dy; }
+});
+addEventListener('pointerup', () => { drag = null; vpEl.classList.remove('is-panning'); setTimeout(() => { dragged = false; }, 0); });
+vpEl.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('zoomLabel').onclick = fit;
 new ResizeObserver(() => { if (view !== 'board') return; if (pickColumns()) render(); if (!userZoomed) fit(); }).observe($('cbViewport'));
 
