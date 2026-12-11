@@ -3,8 +3,10 @@
 import { requireAuth, initShell, escapeHtml as esc, formatDate, bottomNav, getCommunityData, peekCommunityData, getToken, hydrateIcons, relativeTime, icon } from '/js/common.js';
 import { todayKey } from '/js/dates.js';
 import { attachZoomPan } from '/js/zoompan.js';
-import { KINDS, KIND_ORDER } from '/js/board.js';
-import { VIEWS, STATES, dayNum, dayKey, rangeFor, shiftAnchor, buildLines, placeLabels } from '/js/transit-logic.js';
+import { loadBoard, boardState, mineFor } from '/js/board-data.js';
+import { panelHtml, bindPanel } from '/js/board-panel.js';
+import { KINDS, KIND_ORDER, needStates } from '/js/board.js';
+import { VIEWS, STATES, dayNum, dayKey, rangeFor, shiftAnchor, buildLines, placeLabels, groupProgress } from '/js/transit-logic.js';
 
 const ZOOM_MIN = 0.4, ZOOM_MAX = 2;
 const PAD_L = 70, PAD_R = 70, AXIS_H = 52, ROW_HEAD = 34, ROW_BODY = 170, TRACK_Y = ROW_BODY / 2;
@@ -41,12 +43,12 @@ const stateTag = s => `<span class="tr-tag s-${s}">${esc(STATES[s])}</span>`;
 // ---------- map ----------
 function compute() {
   const r = rangeFor(range, anchor), today = todayKey();
-  const lines = buildLines(posts, receipts, { range: r, today, kind, query, mine });
+  const lines = buildLines(posts, receipts, { range: r, today, kind, query, mine, responses: boardState.mine });
   return { r, today, lines };
 }
 function renderChips(r, today) {
   // Counts ignore the kind filter so the chips always show what each line holds.
-  const all = buildLines(posts, receipts, { range: r, today, query, mine });
+  const all = buildLines(posts, receipts, { range: r, today, query, mine, responses: boardState.mine });
   const total = all.reduce((n, l) => n + l.stations.length, 0);
   const chip = (k, label, n, dot) => `<button type="button" class="cb-chip" data-kind="${k}" aria-pressed="${kind === k}" style="--dot:${dot}"><i></i>${esc(label)} <b>${n}</b></button>`;
   $('trChips').innerHTML = chip('all', 'All lines', total, 'var(--muted)') + KIND_ORDER.map(k => chip(k, lineName(k), all.find(l => l.kind === k).stations.length, `var(--pin-${k})`)).join('');
@@ -72,10 +74,11 @@ function lineHtml(line, r, ppd, rowTop, labelW) {
   const xs = line.stations.map(s => { const i = seen.get(s.day) || 0; seen.set(s.day, i + 1); return baseX(s) + i * 20; });
   const slots = placeLabels(xs, labelW);
   const done = line.progress.lastDone >= 0 ? xs[line.progress.lastDone] : null;
-  const head = `<div class="tr-rowhead" data-top="${rowTop}"><span class="tr-pill" style="--c:var(--pin-${line.kind})">${esc(lineName(line.kind))}</span><span class="tr-count">${!n ? 'No stations in this range' : line.progress.total ? `${line.progress.done} of ${line.progress.total} confirmed` : 'Nothing to confirm'}${line.undated ? ` · ${line.undated} undated` : ''}</span></div>`;
+  const grp = groupProgress(line.stations, boardState.progress);
+  const head = `<div class="tr-rowhead" data-top="${rowTop}"><span class="tr-pill" style="--c:var(--pin-${line.kind})">${esc(lineName(line.kind))}</span><span class="tr-count">${!n ? 'No stations in this range' : line.progress.total ? `You: ${line.progress.done} of ${line.progress.total} done${grp ? ` · Group: ${grp.pct}%` : ''}` : 'Nothing to confirm'}${line.undated ? ` · ${line.undated} undated` : ''}</span></div>`;
   const trackTop = rowTop + ROW_HEAD + TRACK_Y;
   const track = `<div class="tr-track" style="--c:var(--pin-${line.kind});top:${trackTop - 5}px;left:${PAD_L - 30}px;width:${canvasW - PAD_L - PAD_R + 60}px"></div>` +
-    (done !== null ? `<div class="tr-track fill" style="--c:var(--pin-${line.kind});top:${trackTop - 5}px;left:${PAD_L - 30}px;width:${done - PAD_L + 30}px"></div><div class="tr-train" role="img" aria-label="${esc(lineName(line.kind))} progress: ${line.progress.done} of ${line.progress.total} confirmed" style="--c:var(--pin-${line.kind});left:${done}px;top:${trackTop}px"></div>` : '');
+    (done !== null ? `<div class="tr-track fill" style="--c:var(--pin-${line.kind});top:${trackTop - 5}px;left:${PAD_L - 30}px;width:${done - PAD_L + 30}px"></div><div class="tr-train" role="img" aria-label="${esc(lineName(line.kind))} progress: ${line.progress.done} of ${line.progress.total} done" style="--c:var(--pin-${line.kind});left:${done}px;top:${trackTop}px"></div>` : '');
   const stations = line.stations.map((s, i) => {
     const slot = slots[i], side = slot === 0 || slot === 2 ? 'above' : 'below', row = slot === 0 || slot === 1 ? 1 : 2;
     const label = slot < 0 ? '' : `<span class="tr-lab ${side} r${row}" style="width:${labelW}px"><b>${esc(s.post.title)}</b><small>${esc(short(s.date).replace(/, \d{4}$/, ''))}</small></span>`;
@@ -160,7 +163,7 @@ function render() {
   if (loadFailed) { const err = `<div class="cb-empty"><h2>Could not load the map</h2><p>Check your connection and try again.</p><button class="btn" id="trRetry" type="button">Try again</button></div>`; $('trCanvas').innerHTML = err; $('trList').innerHTML = err; return; }
   if (mode === 'map') renderMap(c); else renderList(c);
 }
-$('trKey').innerHTML = ['upcoming', 'progress', 'completed', 'overdue', 'passed', 'cancelled'].map(s => `<span class="tr-keyitem"><span class="tr-st s-${s} key"><span class="tr-dot">${glyph(s)}</span></span>${esc(STATES[s])}</span>`).join('') + '<span class="tr-keyitem note">Progress only moves when a confirmation is recorded.</span>';
+$('trKey').innerHTML = ['upcoming', 'progress', 'completed', 'overdue', 'passed', 'cancelled'].map(s => `<span class="tr-keyitem"><span class="tr-st s-${s} key"><span class="tr-dot">${glyph(s)}</span></span>${esc(STATES[s])}</span>`).join('') + '<span class="tr-keyitem note">Progress only moves when a confirmation is recorded or a coordinator verifies a report.</span>';
 
 document.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { range = b.dataset.range; userZoomed = false; try { localStorage.setItem('tk-transit-range', range); } catch { /* optional */ } render(); });
 const step = dir => { anchor = shiftAnchor(range, anchor, dir); userZoomed = false; render(); };
@@ -175,22 +178,25 @@ document.addEventListener('click', async e => { if (e.target.id === 'trRetry') a
 for (const host of [$('trCanvas'), $('trList')]) host.addEventListener('click', e => { const el = e.target.closest('[data-id]'); if (el) openSheet(el.dataset.id); });
 
 // ---------- station sheet ----------
-let lastFocus = null;
-function openSheet(id) {
+let lastFocus = null, openId = null;
+bindPanel($('trSheetBody'), () => posts.find(x => x.id === openId), () => { render(); if (openId) openSheet(openId, true); });
+function openSheet(id, keep = false) {
   const st = lastLines.flatMap(l => l.stations).find(s => s.id === id); if (!st) return;
   const p = st.post, meta = KINDS[st.kind];
-  lastFocus = document.activeElement;
+  if (!keep) lastFocus = document.activeElement;
+  openId = id;
   $('trSheetBody').innerHTML = `
     <span class="cb-d-kind" style="--paper:var(--paper-${st.kind});--pin:var(--pin-${st.kind})">${esc(lineName(st.kind))}</span>
     <h2 id="trSheetTitle" class="cb-d-title">${esc(p.title)}</h2>
     <div class="cb-d-meta"><span>${esc(meta.label)}</span><span>${esc(relativeTime(p.created_at))}</span></div>
-    <p class="cb-d-state ${st.state === 'overdue' ? 'warn' : st.state === 'completed' ? 'good' : ''}">${esc(STATES[st.state])}${st.state === 'completed' ? ': you confirmed Got it!' : st.state === 'overdue' ? ': your Got it! is still needed.' : ''}</p>
+    <p class="cb-d-state ${st.state === 'overdue' ? 'warn' : st.state === 'completed' ? 'good' : ''}">${esc(STATES[st.state])}${st.state === 'completed' ? ': everything asked of you is confirmed.' : st.state === 'overdue' ? ': something is still needed from you.' : st.state === 'progress' && p.board_status !== 'cancelled' && Object.values(needStates(p, receipts.get(p.id), mineFor(p.id))).includes('pending') ? ': waiting for a coordinator to review.' : ''}</p>
     <dl class="cb-d-facts">
       <div><dt>Station date</dt><dd>${esc(short(st.date))}</dd></div>
       ${p.call_time ? `<div><dt>Call time</dt><dd>${esc(p.call_time.slice(0, 5))} PHT</dd></div>` : ''}
       ${p.venue ? `<div><dt>Venue</dt><dd>${esc(p.venue)}</dd></div>` : ''}
       ${p.deadline_date && p.deadline_date !== st.date ? `<div><dt>Deadline</dt><dd>${esc(short(p.deadline_date))}</dd></div>` : ''}
     </dl>
+    ${panelHtml(p, { userId: user.id, isAdmin: user.role === 'admin', receipt: receipts.get(p.id) })}
     <div class="cb-d-actions">
       <a class="btn" href="/corkboard.html?open=${encodeURIComponent(p.id)}">Open note</a>
       <a class="btn btn-ghost" href="/announcement.html?id=${encodeURIComponent(p.id)}">Open with comments</a>
@@ -198,7 +204,7 @@ function openSheet(id) {
   $('cbSheet').hidden = false; document.body.style.overflow = 'hidden';
   $('cbSheet').querySelector('.cb-sheet-panel').focus();
 }
-function closeSheet() { $('cbSheet').hidden = true; document.body.style.overflow = ''; lastFocus?.focus?.(); }
+function closeSheet() { openId = null; $('cbSheet').hidden = true; document.body.style.overflow = ''; lastFocus?.focus?.(); }
 $('cbSheet').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cbSheet').hidden) closeSheet(); });
 
@@ -209,8 +215,10 @@ function take(data) {
   loadFailed = false;
 }
 async function load(force = false) {
+  const boardLoad = loadBoard();
   const { ok, data } = force ? await getCommunityData({ force: true }) : await (initial || getCommunityData());
   initial = null;
+  await boardLoad;
   if (!ok) { if (!posts.length) loadFailed = true; } else take(data);
   render();
 }

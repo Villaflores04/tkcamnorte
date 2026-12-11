@@ -1,7 +1,7 @@
 // Transit map rules: which stations exist, where they sit on the calendar, and what state they are in.
 // Pure functions (no DOM), so they can be tested. Stations come from the same announcements the
 // Corkboard shows; nothing is copied or invented.
-import { KIND_ORDER, kindOf, eventDate, cardStatus, matchesSearch, readState } from './board.js';
+import { KIND_ORDER, kindOf, eventDate, cardStatus, matchesSearch, readState, needsOf } from './board.js';
 
 export const VIEWS = { week: 'Week', month: 'Month', year: 'Year' };
 export const STATES = {
@@ -33,26 +33,26 @@ export function shiftAnchor(view, anchorKey, dir) {
 
 // Station state. "Completed" only ever comes from a recorded response (cardStatus says done);
 // a date passing never completes anything. A post with no response needed just shows as passed.
-export function stationState(post, receipt, today) {
-  if (post.status === 'cancelled') return 'cancelled';
-  const s = cardStatus(post, receipt, today).code;
-  return { done: 'completed', ongoing: 'progress', upcoming: 'upcoming', overdue: 'overdue', past: 'passed' }[s] || 'upcoming';
+export function stationState(post, receipt, today, mine = []) {
+  const s = cardStatus(post, receipt, today, mine).code;
+  return { done: 'completed', ongoing: 'progress', review: 'progress', upcoming: 'upcoming', overdue: 'overdue', past: 'passed', cancelled: 'cancelled' }[s] || 'upcoming';
 }
 
 // One line per color. Each line lists its stations in date order, and how far it has progressed.
-export function buildLines(posts, receipts, { range, today, kind = 'all', query = '', mine = false }) {
+export function buildLines(posts, receipts, { range, today, kind = 'all', query = '', mine = false, responses = new Map() }) {
   const lines = new Map(KIND_ORDER.map(k => [k, { kind: k, stations: [], undated: 0 }]));
   for (const p of posts) {
     const k = kindOf(p);
     if (kind !== 'all' && kind !== k) continue;
     if (!matchesSearch(p, query)) continue;
     const r = receipts.get(p.id);
-    if (mine && !readState(p, r).needsResponse) continue;
+    const mineRs = responses.get(p.id) || [];
+    if (mine && !readState(p, r, mineRs).needsResponse) continue;
     const date = eventDate(p);
     if (!date) { lines.get(k).undated++; continue; }
     const day = dayNum(date);
     if (day < range.start || day > range.end) continue;
-    lines.get(k).stations.push({ id: p.id, post: p, kind: k, date: date.slice(0, 10), day, state: stationState(p, r, today) });
+    lines.get(k).stations.push({ id: p.id, post: p, kind: k, date: date.slice(0, 10), day, state: stationState(p, r, today, mineRs) });
   }
   for (const line of lines.values()) {
     line.stations.sort((a, b) => a.day - b.day || String(a.post.created_at).localeCompare(String(b.post.created_at)));
@@ -67,7 +67,7 @@ export function lineProgress(stations) {
   stations.forEach((s, i) => { if (s.state === 'completed') last = i; });
   const done = stations.filter(s => s.state === 'completed').length;
   // Only stations that ask for a confirmation count toward progress; plain notices have nothing to confirm.
-  const total = stations.filter(s => s.state !== 'cancelled' && (s.state === 'completed' || s.post?.requires_ack)).length;
+  const total = stations.filter(s => s.state !== 'cancelled' && (s.state === 'completed' || needsOf(s.post || {}).length)).length;
   return { done, total, lastDone: last };
 }
 
@@ -81,4 +81,20 @@ export function placeLabels(xs, labelW) {
     }
     return -1;
   });
+}
+
+// Group progress for a line: how far the whole group has got on its stations, from the server's totals
+// (verified reports and current acknowledgments only). A station's share is its weakest request;
+// the line shows the average. Returns null when nothing on the line asks for a response.
+export function groupProgress(stations, progress) {
+  const shares = [];
+  for (const st of stations) {
+    if (st.state === 'cancelled') continue;
+    const g = progress?.[st.id], needs = needsOf(st.post);
+    if (!g || !needs.length || !g.members) continue;
+    const part = { ack: g.acknowledged, contribution: g.contributors, submission: g.submitted };
+    shares.push(Math.min(...needs.map(n => Math.min(1, part[n] / g.members))));
+  }
+  if (!shares.length) return null;
+  return { pct: Math.round(shares.reduce((a, b) => a + b, 0) / shares.length * 100), count: shares.length };
 }

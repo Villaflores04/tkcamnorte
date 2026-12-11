@@ -60,3 +60,16 @@ test('search looks in title, text, venue and author; tilt is stable and small', 
   assert.equal(tiltOf('abc'), tiltOf('abc'));
   for (const id of ['a', 'b', 'xyz-123']) assert.ok(Math.abs(tiltOf(id)) <= 2);
 });
+
+test('needs combine: a note asking for Got it! and a payment is done only when both are met', async () => {
+  const { needStates, cardStatus } = await import('../public/js/board.js');
+  const post = { id: 'x', category: 'payment', amount_due: 200, requires_ack: true, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z', deadline_date: '2026-12-30' };
+  const ack = { acknowledged_version: '2026-12-02T00:00:00Z' };
+  const paid = [{ kind: 'contribution', status: 'verified', amount: 200 }];
+  assert.deepEqual(needStates(post, ack, []), { ack: 'done', contribution: 'missing' });
+  assert.equal(cardStatus(post, ack, '2026-12-10', []).code, 'upcoming');
+  assert.equal(cardStatus(post, undefined, '2026-12-10', paid).code, 'upcoming');   // paid but no Got it! yet
+  assert.equal(cardStatus(post, ack, '2026-12-10', paid).code, 'done');
+  assert.equal(cardStatus(post, ack, '2026-12-10', [{ kind: 'contribution', status: 'pending', amount: 200 }]).code, 'review');
+  assert.equal(cardStatus({ ...post, board_status: 'cancelled' }, ack, '2026-12-10', paid).code, 'cancelled');
+});

@@ -66,6 +66,9 @@ export default async function handler(req, res) {
     if (req.body.requiresAck !== undefined) updates.requires_ack = Boolean(req.body.requiresAck);
     if (req.body.boardKind !== undefined) updates.board_kind = req.body.boardKind || null;
     if (req.body.priority !== undefined) updates.priority = req.body.priority;
+    if (req.body.amountDue !== undefined) updates.amount_due = req.body.amountDue === '' || req.body.amountDue === null ? null : Number(req.body.amountDue);
+    if (req.body.requiresSubmission !== undefined) updates.requires_submission = Boolean(req.body.requiresSubmission);
+    if (req.body.boardStatus !== undefined) updates.board_status = req.body.boardStatus;
 
     let oldVoiceUrl = null;
     if (req.body.voiceUrl !== undefined) {
