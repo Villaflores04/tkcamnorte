@@ -79,6 +79,7 @@ const ICONS = {
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+  route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.4 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.6"/></svg>',
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',
   doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>',
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5A7.5 7.5 0 1 1 12 20H6l-1 2z"/></svg>',
@@ -580,6 +581,7 @@ export function initShell(user, options = {}) {
     </li>
     <li><a href="/" class="${path === '/' || path.endsWith('/index.html') ? 'active' : ''}">Home</a></li>
     <li><a href="/corkboard.html" class="${path.endsWith('/corkboard.html') ? 'active' : ''}">Corkboard</a></li>
+    <li><a href="/transit.html" class="${path.endsWith('/transit.html') ? 'active' : ''}">Transit</a></li>
     <li><a href="/announcements.html" class="${path.endsWith('/announcements.html') || path.endsWith('/announcement.html') ? 'active' : ''}">Announcements</a></li>
     <li class="desktop-only"><a href="/calendar.html" class="${path.endsWith('/calendar.html') ? 'active' : ''}">Schedule</a></li>
     <li><a href="/profile.html" class="${path.endsWith('/profile.html') ? 'active' : ''}">Account</a></li>
@@ -601,7 +603,7 @@ export function initShell(user, options = {}) {
     location.href = '/login.html';
   });
 
-  const labels = { Home: 'home', Announcements: 'megaphone', Schedule: 'clock', Account: 'user', Coordinator: 'edit', Masterlist: 'users', 'Secret code': 'lock', Logout: 'arrowRight' };
+  const labels = { Home: 'home', Corkboard: 'pin', Transit: 'route', Announcements: 'megaphone', Schedule: 'clock', Account: 'user', Coordinator: 'edit', Masterlist: 'users', 'Secret code': 'lock', Logout: 'arrowRight' };
   navLinks.querySelectorAll('a').forEach(a => { const name = a.textContent.trim(); if (labels[name]) a.innerHTML = icon(labels[name]) + '<span>' + escapeHtml(name) + '</span>'; });
   if (!document.querySelector('.skip-link')) {
     const skip = document.createElement('a'); skip.className = 'skip-link'; skip.href = '#main-content'; skip.textContent = 'Skip to content';
@@ -723,7 +725,7 @@ export function autoGrow(el, maxPx = 160) {
 }
 
 export function bottomNav(active) {
-  const links = [['home','/','home','Home'],['corkboard','/corkboard.html','pin','Corkboard'],['calendar','/calendar.html','clock','Schedule']];
+  const links = [['home','/','home','Home'],['corkboard','/corkboard.html','pin','Corkboard'],['transit','/transit.html','route','Transit'],['calendar','/calendar.html','clock','Schedule']];
   // Coordinators get a Compose tab; Account and the rest live in the menu.
   if (isAdmin()) links.push(['compose','/admin.html','edit','Compose']);
   return `<nav class="mobile-bottom-nav" aria-label="Main navigation">${links.map(([key,url,glyph,label]) => `<a class="${active === key ? 'active' : ''}" ${active === key ? 'aria-current="page"' : ''} href="${url}">${icon(glyph)}<span>${label}</span></a>`).join('')}</nav>`;

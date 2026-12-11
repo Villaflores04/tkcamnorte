@@ -39,11 +39,11 @@ async function setup(page,options={}) {
  const flush=()=>new Promise(resolve=>setTimeout(resolve,20));await flush();
  return {w,dom,calls,flush,common:modules.get('/js/common.js').namespace};
 }
-test('dashboard renders real cards, schedule, counts and four member destinations',async()=>{
+test('dashboard renders real cards, schedule, counts and the bottom navigation',async()=>{
  const {w,dom}=await setup('index.html');
  assert.equal(w.document.querySelector('#welcomeName').textContent,'Test');
  assert.equal(w.document.querySelectorAll('#announcementsList article').length,2);
- assert.equal(w.document.querySelectorAll('.mobile-bottom-nav a').length,4);
+ assert.equal(w.document.querySelectorAll('.mobile-bottom-nav a').length,5);
  assert.match(w.document.querySelector('#dashboardSummary').textContent,/Rehearsal instructions/);
  assert.equal(w.document.querySelector('#notifyBadge').textContent,'2');dom.window.close();
 });

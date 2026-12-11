@@ -1,0 +1,67 @@
+/* Transit map. Reuses the Corkboard controls; the map itself follows the page theme. */
+.tr-nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.tr-stepper{display:flex;gap:8px;align-items:center}
+.tr-stepper strong{min-width:150px;text-align:center;font:700 1rem var(--font-display)}
+.tr-stepper .btn{min-height:42px;padding:0 14px}
+.tr-viewport{background:var(--surface-2);background-image:none;border:1px solid var(--line-strong);box-shadow:var(--shadow-sm,none);height:clamp(420px,calc(100dvh - 380px),900px);cursor:grab}
+.tr-canvas{position:absolute;left:0;top:0;transform-origin:0 0;--lane:var(--line)}
+.tr-axis{position:absolute;left:0;top:0;right:0;height:52px;border-bottom:2px solid var(--line-strong);background:var(--surface)}
+.tr-tick{position:absolute;top:0;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:1px solid var(--line);font:600 .8125rem var(--font-body);color:var(--ink)}
+.tr-tick small{color:var(--muted);font-size:.6875rem}
+.tr-tick.weekend{background:var(--surface-2);color:var(--muted)}
+.tr-tick.is-today{background:var(--soft);color:var(--soft-ink)}
+.tr-tick.major{align-items:flex-start;padding:6px 0 0 6px;border-left:1px solid var(--line-strong);font-weight:700}
+.tr-today{position:absolute;width:0;border-left:2px dashed var(--gold-bright,#d4a017);z-index:1;pointer-events:none}
+.tr-today span{position:absolute;top:0;left:50%;transform:translate(-50%,0);padding:2px 8px;border-radius:999px;background:var(--gold-bright,#d4a017);color:#2b2418;font:700 .6875rem var(--font-body)}
+.tr-rails{position:absolute;inset:1px;overflow:hidden;pointer-events:none;z-index:3;border-radius:17px}
+.tr-rowhead{position:absolute;left:10px;display:flex;gap:8px;align-items:center;height:34px;white-space:nowrap;padding:0 6px 0 0;border-radius:999px;background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.tr-pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:var(--c);color:#fff;font:700 .8125rem var(--font-body)}
+.tr-pill::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;opacity:.9}
+.tr-count{font-size:.8125rem;color:var(--muted)}
+.tr-track{position:absolute;height:10px;border-radius:5px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px dashed color-mix(in srgb,var(--c) 55%,transparent);box-sizing:border-box}
+.tr-track.fill{background:var(--c);border:0}
+.tr-train{position:absolute;width:38px;height:26px;margin:-13px 0 0 -19px;border-radius:13px;background:color-mix(in srgb,var(--c) 30%,transparent);border:2px solid var(--c)}
+.tr-st{position:absolute;width:0;height:0;padding:0;border:0;background:none;overflow:visible;color:var(--ink);font-family:var(--font-body)}
+.tr-st.key{position:static;display:inline-flex;width:auto;height:auto;--c:var(--btn)}
+.tr-dot{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:3px solid var(--c);background:var(--surface);color:var(--surface);font:800 .8125rem/1 var(--font-body);cursor:pointer}
+.tr-st.key .tr-dot{position:static}
+.tr-st:focus-visible .tr-dot{outline:3px solid var(--gold-bright,#d4a017);outline-offset:3px}
+.tr-st.s-completed .tr-dot{background:var(--c);color:#fff}
+.tr-st.s-progress .tr-dot{background:var(--surface);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent);border-width:6px}
+.tr-st.s-overdue .tr-dot{background:#8f1d14;border-color:#8f1d14;color:#fff;box-shadow:0 0 0 3px var(--surface),0 0 0 5px #8f1d14}
+.tr-st.s-passed .tr-dot{border-color:var(--muted);background:var(--surface-2)}
+.tr-st.s-cancelled .tr-dot{border-color:var(--muted);background:var(--muted);color:var(--surface)}
+.tr-st.s-cancelled .tr-lab b{text-decoration:line-through}
+.tr-lab{position:absolute;left:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;line-height:1.2}
+.tr-lab b{font-size:.75rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tr-lab small{font-size:.6875rem;color:var(--muted)}
+.tr-lab.above{bottom:20px;flex-direction:column-reverse}.tr-lab.above.r2{bottom:68px}
+.tr-lab.below{top:20px}.tr-lab.below.r2{top:68px}
+.tr-key{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:.8125rem;color:var(--ink)}
+.tr-keyitem{display:inline-flex;align-items:center;gap:8px}
+.tr-keyitem.note{color:var(--muted)}
+.tr-keyitem .tr-dot{width:20px;height:20px;font-size:.6875rem}
+.tr-list{display:grid;gap:8px}
+.tr-day{margin:14px 0 2px;font:700 1rem var(--font-display)}
+.tr-item{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-align:left;font-family:var(--font-body)}
+.tr-bar{align-self:stretch;width:6px;border-radius:3px;background:var(--c)}
+.tr-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tr-item-main b{overflow-wrap:anywhere}.tr-item-main small{color:var(--muted)}
+.tr-tag{display:inline-flex;padding:3px 9px;border-radius:999px;font:700 .75rem var(--font-body);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);white-space:nowrap}
+.tr-tag.s-completed{background:#1f5f2c;border-color:#1f5f2c;color:#fff}
+.tr-tag.s-progress{background:#1f4ea8;border-color:#1f4ea8;color:#fff}
+.tr-tag.s-overdue{background:#8f1d14;border-color:#8f1d14;color:#fff}
+.tr-tag.s-passed,.tr-tag.s-cancelled{color:var(--muted)}
+.tr-tag.s-upcoming{border-style:dashed}
+@media (prefers-reduced-motion:no-preference){.tr-st.s-progress .tr-dot{animation:tr-pulse 2.2s ease-in-out infinite}}
+@keyframes tr-pulse{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--c) 12%,transparent)}}
+@media (max-width:720px){.tr-nav{flex-direction:column;align-items:stretch}.tr-stepper{justify-content:space-between}.tr-stepper strong{min-width:0;flex:1}}
+.cb-viewport.is-panning .tr-st{pointer-events:none}
+@media (max-width:720px){
+  .tr-page .cb-head{flex-wrap:nowrap;align-items:center}
+  .tr-page .cb-seg button{min-height:38px;padding:0 12px}
+  .tr-page .cb-toggle{min-height:36px}
+  .tr-page .cb-tools{gap:6px}
+  .tr-page .cb-chips{padding-bottom:6px}
+  .tr-viewport{height:clamp(360px,calc(100dvh - 330px),900px)}
+}
