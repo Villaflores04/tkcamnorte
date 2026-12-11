@@ -208,5 +208,5 @@ if (cached) { take(cached); render(); fit(); }
 hydrateIcons(document);
 pickColumns();
 await load();
-// Links from the Transit map open the note straight away.
+// A link with ?open=<id> opens that note straight away.
 { const wanted = new URLSearchParams(location.search).get('open'); if (wanted && posts.some(x => x.id === wanted)) openSheet(wanted); }
