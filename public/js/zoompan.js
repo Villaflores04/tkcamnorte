@@ -1,4 +1,4 @@
-// Shared pan and zoom gestures for the Corkboard and the Transit map.
+// Shared pan and zoom gestures for the Corkboard.
 // One finger scrolls natively (the viewport must be overflow:auto with touch-action: pan-x pan-y);
 // two fingers pinch; double-tap / double-click zooms; Ctrl/Cmd + wheel zooms; a mouse can drag to pan.
 //   api.getZoom()          current zoom
