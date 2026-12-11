@@ -64,6 +64,11 @@
         <div class="field"><label for="endsAt">End date</label><input id="endsAt" type="date"></div>
       </div>
       <div class="form-grid"><div class="field"><label for="venue">Venue</label><input id="venue" maxlength="250" placeholder="Meeting point or venue"></div><div class="field"><label for="callTime">Call time · Philippine time</label><input id="callTime" type="time"></div></div>
+      <div class="form-grid">
+        <div class="field"><label for="amountDue">Amount due per member (₱, optional)</label><input id="amountDue" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Leave empty if not a payment"></div>
+        <div class="field"><label for="boardStatus">Status</label><select id="boardStatus"><option value="active">Active</option><option value="cancelled">Cancelled</option></select></div>
+      </div>
+      <label class="check-row"><input type="checkbox" id="requiresSubmission"> Ask members to submit something (a note or link) for review</label>
       <label class="check-row"><input type="checkbox" id="requiresAck"> Ask members to acknowledge these instructions</label>
       <label class="check-row"><input type="checkbox" id="isPinned"> I-pin sa taas</label>
       <div class="field upload-field">
@@ -119,17 +124,19 @@ const user = await requireAuth('admin'); if (!user) throw new Error('auth'); ini
 const params = new URLSearchParams(location.search);
 let publishing = false;
 let boardFieldsKnown = false;
+let responseFieldsKnown = false;
 const draftKey = 'tk-draft-' + user.id;
-const draftFields = ['editId','title','content','category','deadlineDate','startsAt','endsAt','venue','callTime','boardKind','priority'];
+const draftFields = ['editId','title','content','category','deadlineDate','startsAt','endsAt','venue','callTime','boardKind','priority','amountDue','boardStatus'];
 const form = document.getElementById('announcementForm');
 document.getElementById('saveDraftBtn').onclick = () => {
   const draft = Object.fromEntries(draftFields.map(id => [id,document.getElementById(id).value]));
-  draft.isPinned = document.getElementById('isPinned').checked; draft.requiresAck = document.getElementById('requiresAck').checked;
+  draft.isPinned = document.getElementById('isPinned').checked; draft.requiresAck = document.getElementById('requiresAck').checked; draft.requiresSubmission = document.getElementById('requiresSubmission').checked;
   try { localStorage.setItem(draftKey,JSON.stringify(draft)); document.getElementById('draftStatus').textContent = 'Draft saved on this device. Files are not saved in drafts.'; } catch { showToast('Unable to save this draft on this device.','error'); }
 };
 if (!params.get('edit')) {
   try { const draft = JSON.parse(localStorage.getItem(draftKey)); if (draft) {
-    draftFields.forEach(id => document.getElementById(id).value = draft[id] || (id === 'priority' ? 'normal' : ''));
+    draftFields.forEach(id => document.getElementById(id).value = draft[id] || (id === 'priority' ? 'normal' : id === 'boardStatus' ? 'active' : ''));
+    document.getElementById('requiresSubmission').checked = !!draft.requiresSubmission;
     document.getElementById('isPinned').checked = !!draft.isPinned; document.getElementById('requiresAck').checked = !!draft.requiresAck;
     if (draft.editId) { document.getElementById('composeTitle').textContent = 'Edit announcement'; document.getElementById('saveBtn').textContent = 'Save changes'; }
     document.getElementById('draftStatus').textContent = 'Saved draft restored. Select attachments again before publishing.';
@@ -340,6 +347,10 @@ async function loadOne(id) {
   boardFieldsKnown = 'board_kind' in data;
   document.getElementById('boardKind').value = data.board_kind || '';
   document.getElementById('priority').value = data.priority || 'normal';
+  responseFieldsKnown = 'amount_due' in data;
+  document.getElementById('amountDue').value = data.amount_due ?? '';
+  document.getElementById('boardStatus').value = data.board_status || 'active';
+  document.getElementById('requiresSubmission').checked = Boolean(data.requires_submission);
   voiceReset(data.voice_url || null);
   hidePublishSuccess();
   document.getElementById('composeTitle').textContent = 'Edit announcement';
@@ -393,6 +404,11 @@ document.getElementById('announcementForm').addEventListener('submit', async (e)
   const boardKind = document.getElementById('boardKind').value, priority = document.getElementById('priority').value;
   if (boardKind || boardFieldsKnown) payload.boardKind = boardKind || null;
   if (priority !== 'normal' || boardFieldsKnown) payload.priority = priority;
+  // Same rule for the payment and submission fields (migration 013).
+  const amountDue = document.getElementById('amountDue').value, boardStatus = document.getElementById('boardStatus').value, requiresSubmission = document.getElementById('requiresSubmission').checked;
+  if (amountDue || responseFieldsKnown) payload.amountDue = amountDue || null;
+  if (boardStatus !== 'active' || responseFieldsKnown) payload.boardStatus = boardStatus;
+  if (requiresSubmission || responseFieldsKnown) payload.requiresSubmission = requiresSubmission;
   if (attachments) payload.attachments = attachments;
   if (coverImageUrl) payload.coverImageUrl = coverImageUrl;
   try { await voiceUploadForPayload(payload); } catch (err) { return setFormError('formError', err.message); }

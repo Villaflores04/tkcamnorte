@@ -1,4 +1,5 @@
 import receiptsHandler from '../_lib/receipts.js';
+import boardHandler from '../_lib/board-handler.js';
 import { validateAnnouncement } from '../_lib/announcement-validation.js';
 import { requireUser, requireAdmin, CATEGORIES } from '../_lib/auth.js';
 import { supabase, ANNOUNCEMENT_SELECT } from '../_lib/supabase.js';
@@ -21,6 +22,9 @@ function announcementPayload(body, userId, isCreate = false) {
   if (body.requiresAck !== undefined) row.requires_ack = Boolean(body.requiresAck);
   if (body.boardKind !== undefined) row.board_kind = body.boardKind || null;
   if (body.priority !== undefined) row.priority = body.priority;
+  if (body.amountDue !== undefined) row.amount_due = body.amountDue === '' || body.amountDue === null ? null : Number(body.amountDue);
+  if (body.requiresSubmission !== undefined) row.requires_submission = Boolean(body.requiresSubmission);
+  if (body.boardStatus !== undefined) row.board_status = body.boardStatus;
   if (body.voiceUrl !== undefined) {
     row.voice_url = body.voiceUrl || null;
     row.voice_duration = body.voiceUrl && Number.isInteger(body.voiceDuration) ? body.voiceDuration : null;
@@ -33,6 +37,7 @@ function announcementPayload(body, userId, isCreate = false) {
 
 export default async function handler(req, res) {
   if (req.query?.resource === 'receipts') return receiptsHandler(req, res);
+  if (req.query?.resource === 'board') return boardHandler(req, res);
   const session = await requireUser(req, res);
   if (!session) return;
 
