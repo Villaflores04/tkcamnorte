@@ -112,27 +112,3 @@ html.dark .cb-d-state.warn{background:#3a1713;color:#ffb8ae}
   .cb-head-actions .btn{display:none}
 }
 @media (prefers-reduced-motion:reduce){.cb-note{transition:none}}
-
-/* Responses panel (contributions, submissions, coordinator review) */
-.rp{margin:18px 0;padding-top:6px;border-top:1px dashed var(--line-strong)}
-.rp h3{margin:14px 0 6px;font:700 1rem var(--font-display);color:var(--ink)}
-.rp-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:8px 0;font-size:.9375rem}
-.rp-row .rp-bar{grid-column:1/-1}
-.rp-bar{height:8px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
-.rp-bar i{display:block;height:100%;background:var(--btn,#1f4ea8)}
-.rp-note{margin:4px 0;font-size:.875rem;color:var(--muted)}
-.rp-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
-.rp-item{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.rp-item small{display:block;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
-.rp-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.rp-btns .btn{min-height:40px;padding:0 14px}
-.rp-reason{min-height:40px;border:1px solid var(--line-strong);border-radius:10px;padding:0 10px;background:var(--surface);color:var(--ink);font:inherit;min-width:0;flex:1 1 140px}
-.rp-form{display:grid;gap:10px;margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
-.rp-form label{display:grid;gap:4px;font-weight:600;font-size:.875rem;color:var(--ink)}
-.rp-form input,.rp-form select,.rp-form textarea{min-height:44px;border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink);font:inherit;font-weight:400;width:100%;box-sizing:border-box}
-.rp-verified{background:#1f5f2c!important;border-color:#1f5f2c!important;color:#fff!important}
-.rp-pending{background:#1f4ea8!important;border-color:#1f4ea8!important;color:#fff!important}
-.rp-rejected{background:#8f1d14!important;border-color:#8f1d14!important;color:#fff!important}
-.rp-log{margin-top:8px;font-size:.8125rem;color:var(--muted)}.rp-log ul{padding-left:18px}
-.rp .tr-tag{display:inline-flex;padding:2px 9px;margin-left:4px;border-radius:999px;font:700 .75rem var(--font-body);border:1px solid var(--line-strong);white-space:nowrap}
-.rp-item{padding-right:44px}

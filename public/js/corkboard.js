@@ -3,8 +3,6 @@
 import { requireAuth, initShell, apiJson, escapeHtml as esc, formatDate, bottomNav, getCommunityData, peekCommunityData, invalidateCommunityData, getToken, hydrateIcons, showToast, relativeTime, icon } from '/js/common.js';
 import { todayKey, versionOf } from '/js/dates.js';
 import { attachZoomPan } from '/js/zoompan.js';
-import { loadBoard, mineFor } from '/js/board-data.js';
-import { panelHtml, bindPanel } from '/js/board-panel.js';
 import { KINDS, KIND_ORDER, PRIORITIES, kindOf, priorityOf, eventDate, cardStatus, readState, sortForBoard, matchesSearch, tiltOf } from '/js/board.js';
 
 const NOTE_W = 250, GAP = 28, PAD = 40;
@@ -36,7 +34,7 @@ function dateRows(p) {
 }
 const short = d => formatDate(d).replace(/, (\d{4})$/, ', $1');
 function noteHtml(p, { tilt = true } = {}) {
-  const k = kindOf(p), meta = KINDS[k], status = cardStatus(p, receiptOf(p), undefined, mineFor(p.id)), rs = readState(p, receiptOf(p), mineFor(p.id));
+  const k = kindOf(p), meta = KINDS[k], status = cardStatus(p, receiptOf(p)), rs = readState(p, receiptOf(p));
   const prio = priorityOf(p), files = (p.attachments || []).length;
   const author = p.created_by_user?.full_name || 'Coordinator';
   const tags = [
@@ -60,7 +58,7 @@ function noteHtml(p, { tilt = true } = {}) {
 
 // ---------- filtering and drawing ----------
 function visible() {
-  return sortForBoard(posts.filter(p => (kind === 'all' || kindOf(p) === kind) && matchesSearch(p, query) && (!mine || (tracking && (!readState(p, receiptOf(p), mineFor(p.id)).read || readState(p, receiptOf(p), mineFor(p.id)).needsResponse)))));
+  return sortForBoard(posts.filter(p => (kind === 'all' || kindOf(p) === kind) && matchesSearch(p, query) && (!mine || (tracking && (!readState(p, receiptOf(p)).read || readState(p, receiptOf(p)).needsResponse)))));
 }
 function renderChips() {
   const counts = Object.fromEntries(KIND_ORDER.map(k => [k, 0]));
@@ -147,7 +145,7 @@ $('cbSheet').addEventListener('click', e => { if (e.target.closest('[data-close]
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && openId) closeSheet(); });
 
 function fillSheet(p) {
-  const k = kindOf(p), meta = KINDS[k], status = cardStatus(p, receiptOf(p), undefined, mineFor(p.id)), rs = readState(p, receiptOf(p), mineFor(p.id));
+  const k = kindOf(p), meta = KINDS[k], status = cardStatus(p, receiptOf(p)), rs = readState(p, receiptOf(p));
   const author = p.created_by_user?.full_name || 'Coordinator';
   const facts = [
     ['Published', formatDate(p.created_at)],
@@ -172,7 +170,6 @@ function fillSheet(p) {
     <div class="cb-d-body">${esc(p.content)}</div>
     <dl class="cb-d-facts">${facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
     ${files.length ? `<ul class="cb-d-files">${files.map(f => `<li><a href="${esc(f.file_url)}" target="_blank" rel="noopener">${icon('doc')}<span>${esc(f.file_name || 'Attachment')}</span></a></li>`).join('')}</ul>` : ''}
-    ${panelHtml(p, { userId: user.id, isAdmin, receipt: receiptOf(p) })}
     <div class="cb-d-actions">
       ${tracking && !rs.read ? '<button class="btn btn-ghost" type="button" data-act="read">Mark as read</button>' : ''}
       ${tracking && p.requires_ack && rs.needsResponse ? '<button class="btn" type="button" data-act="acknowledge">Got it!</button>' : ''}
@@ -180,7 +177,6 @@ function fillSheet(p) {
       ${isAdmin ? `<a class="btn btn-ghost" href="/admin.html?edit=${encodeURIComponent(p.id)}">Edit</a>` : ''}
     </div>`;
 }
-bindPanel($('cbSheetBody'), () => posts.find(x => x.id === openId), () => { const p = posts.find(x => x.id === openId); if (p) fillSheet(p); render(); });
 $('cbSheetBody').addEventListener('click', async e => {
   const button = e.target.closest('[data-act]');
   if (!button) return;
@@ -202,10 +198,8 @@ function take(data) {
   loadFailed = false;
 }
 async function load(force = false) {
-  const boardLoad = loadBoard();
   const { ok, data } = force ? await getCommunityData({ force: true }) : await (initial || getCommunityData());
   initial = null;
-  await boardLoad;
   if (!ok) { if (!posts.length) loadFailed = true; } else take(data);
   render(); if (!userZoomed && view === 'board') fit();
 }

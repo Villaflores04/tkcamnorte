@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupProgress, dayNum, dayKey, rangeFor, shiftAnchor, stationState, buildLines, lineProgress, placeLabels } from '../public/js/transit-logic.js';
+import { dayNum, dayKey, rangeFor, shiftAnchor, stationState, buildLines, lineProgress, placeLabels } from '../public/js/transit-logic.js';
 
 const P = (id, o = {}) => ({ id, title: id, content: '', category: 'general', created_at: `2026-12-0${id.length}T00:00:00Z`, updated_at: '2026-12-01T00:00:00Z', ...o });
 const TODAY = '2026-12-10';
@@ -24,7 +24,7 @@ test('a passed date alone never makes a station completed', () => {
   const ack = P('b', { deadline_date: '2026-12-01', category: 'deadline', requires_ack: true });
   assert.equal(stationState(ack, undefined, TODAY), 'overdue');
   assert.equal(stationState(ack, { acknowledged_version: '2026-12-02T00:00:00Z', read_version: '2026-12-02T00:00:00Z' }, TODAY), 'completed');
-  assert.equal(stationState(P('c', { board_status: 'cancelled', starts_at: '2026-12-20' }), undefined, TODAY), 'cancelled');
+  assert.equal(stationState(P('c', { status: 'cancelled', starts_at: '2026-12-20' }), undefined, TODAY), 'cancelled');
   assert.equal(stationState(P('d', { starts_at: '2026-12-09', ends_at: '2026-12-11' }), undefined, TODAY), 'progress');
 });
 test('stations land on the right line, in date order, inside the range only', () => {
@@ -44,9 +44,7 @@ test('filters: kind, search and needs-my-response', () => {
   const posts = [P('aa', { category: 'deadline', deadline_date: '2026-12-15', requires_ack: true, title: 'Baptism' }), P('b', { category: 'payment', deadline_date: '2026-12-16' })];
   const base = { range: rangeFor('month', TODAY), today: TODAY };
   const n = o => buildLines(posts, new Map(), { ...base, ...o }).reduce((t, l) => t + l.stations.length, 0);
-  assert.equal(n({}), 2); assert.equal(n({ kind: 'blue' }), 1); assert.equal(n({ query: 'bapt' }), 1); assert.equal(n({ mine: true }), 2);          // the payment note now also waits for a payment
-  const paid = new Map([['b', [{ kind: 'contribution', status: 'verified', amount: 5 }]]]);
-  assert.equal(n({ mine: true, responses: paid }), 1);
+  assert.equal(n({}), 2); assert.equal(n({ kind: 'blue' }), 1); assert.equal(n({ query: 'bapt' }), 1); assert.equal(n({ mine: true }), 1);
 });
 test('progress follows recorded completion, not the calendar', () => {
   const st = s => ({ state: s, post: { requires_ack: true } });
@@ -58,25 +56,4 @@ test('progress follows recorded completion, not the calendar', () => {
 test('labels dodge each other and give up when there is no room', () => {
   assert.deepEqual(placeLabels([0, 10, 20, 30, 40], 100), [0, 1, 2, 3, -1]);
   assert.deepEqual(placeLabels([0, 200], 100), [0, 0]);
-});
-
-test('contribution and submission reports drive the station state', () => {
-  const pay = P('pp', { category: 'payment', amount_due: 100, deadline_date: '2026-12-01' });
-  const rep = (status, amount = 100) => [{ kind: 'contribution', status, amount }];
-  assert.equal(stationState(pay, undefined, TODAY, []), 'overdue');
-  assert.equal(stationState(pay, undefined, TODAY, rep('pending')), 'progress');      // waiting for a coordinator
-  assert.equal(stationState(pay, undefined, TODAY, rep('rejected')), 'overdue');
-  assert.equal(stationState(pay, undefined, TODAY, rep('verified', 40)), 'overdue');  // part payment is not enough
-  assert.equal(stationState(pay, undefined, TODAY, rep('verified')), 'completed');
-  const sub = P('ss', { requires_submission: true, deadline_date: '2026-12-20' });
-  assert.equal(stationState(sub, undefined, TODAY, [{ kind: 'submission', status: 'verified' }]), 'completed');
-});
-
-test('group progress is the average of each station\'s weakest request', () => {
-  const st = (id, post, state = 'upcoming') => ({ id, post, state });
-  const stations = [st('a', { requires_ack: true }), st('b', { category: 'payment', requires_ack: true }), st('c', {}), st('d', { requires_ack: true }, 'cancelled')];
-  const progress = { a: { members: 10, acknowledged: 10, contributors: 0, submitted: 0 }, b: { members: 10, acknowledged: 10, contributors: 5, submitted: 0 }, c: { members: 10 }, d: { members: 10, acknowledged: 0 } };
-  assert.deepEqual(groupProgress(stations, progress), { pct: 75, count: 2 });
-  assert.equal(groupProgress([st('c', {})], progress), null);
-  assert.equal(groupProgress(stations, undefined), null);
 });

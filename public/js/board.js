@@ -36,57 +36,30 @@ export function dateLine(post) {
   return parts;
 }
 
-// What a note asks of a member. Contributions are expected on payment notes or when an amount is set;
-// a blue note without either only accepts optional contributions.
-export const takesContributions = post => post.board_kind === 'blue' || (!post.board_kind && post.category === 'payment') || post.amount_due != null;
-export const expectsContribution = post => post.amount_due != null || post.category === 'payment';
-export const needsOf = post => [post.requires_ack && 'ack', expectsContribution(post) && 'contribution', post.requires_submission && 'submission'].filter(Boolean);
-
-// Where each need stands for one member. mine = that member's own contribution/submission reports for this note.
-// Only a coordinator-verified report counts as met; a pending one is "pending".
-export function needStates(post, receipt, mine = []) {
-  const out = {};
-  const verified = kind => mine.filter(r => r.kind === kind && r.status === 'verified');
-  const pending = kind => mine.some(r => r.kind === kind && r.status === 'pending');
-  for (const need of needsOf(post)) {
-    if (need === 'ack') out.ack = isCurrent(receipt?.acknowledged_version, post) ? 'done' : 'missing';
-    else if (need === 'contribution') {
-      const paid = verified('contribution').reduce((n, r) => n + Number(r.amount || 0), 0);
-      const met = post.amount_due != null ? paid >= Number(post.amount_due) : paid > 0;
-      out.contribution = met ? 'done' : pending('contribution') ? 'pending' : 'missing';
-    } else out.submission = verified('submission').length ? 'done' : pending('submission') ? 'pending' : 'missing';
-  }
-  return out;
-}
-
-// What the corkboard can honestly say today. "Done" only comes from a recorded response (an acknowledgment,
-// or a report a coordinator verified); a passed date alone never means completed.
-//   done      every request on the note is met
-//   review    something was reported and is waiting for a coordinator
+// What the corkboard can honestly say today. "Done" only comes from a recorded response; a passed
+// date alone never means completed.
+//   done      the member acknowledged this version
 //   overdue   a response is required, the date has passed and nothing was recorded
 //   ongoing   an activity happening now
 //   upcoming  the date is still ahead
 //   past      the date has passed (no recorded response is needed or known)
-//   cancelled the coordinator cancelled it
 //   ''        no date
-export function cardStatus(post, receipt, today = todayKey(), mine = []) {
-  if (post.board_status === 'cancelled') return { code: 'cancelled', label: 'Cancelled' };
-  const states = Object.values(needStates(post, receipt, mine));
-  if (states.length && states.every(v => v === 'done')) return { code: 'done', label: 'Done' };
+export function cardStatus(post, receipt, today = todayKey()) {
+  const needsResponse = Boolean(post.requires_ack);
+  const acknowledged = needsResponse && isCurrent(receipt?.acknowledged_version, post);
+  if (acknowledged) return { code: 'done', label: 'Done' };
   const date = eventDate(post);
   const last = post.ends_at || post.starts_at || post.deadline_date || null;
   const ended = last && last < today && (!post.deadline_date || post.deadline_date < today);
-  const missing = states.includes('missing'), waiting = states.includes('pending');
-  if (ended && missing) return { code: 'overdue', label: 'Overdue' };
-  if (waiting && !missing) return { code: 'review', label: 'Waiting for review' };
+  if (needsResponse && ended) return { code: 'overdue', label: 'Overdue' };
   if (post.starts_at && activityStatus(post, today) === 'Ongoing') return { code: 'ongoing', label: 'In progress' };
   if (!date) return { code: '', label: '' };
   if (ended) return { code: 'past', label: 'Date passed' };
   return { code: 'upcoming', label: 'Upcoming' };
 }
-export function readState(post, receipt, mine = []) {
+export function readState(post, receipt) {
   const read = isCurrent(receipt?.read_version, post);
-  const needsResponse = post.board_status !== 'cancelled' && Object.values(needStates(post, receipt, mine)).some(v => v === 'missing');
+  const needsResponse = Boolean(post.requires_ack) && !isCurrent(receipt?.acknowledged_version, post);
   return { read, needsResponse };
 }
 
