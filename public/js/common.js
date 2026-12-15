@@ -274,7 +274,7 @@ export function applyTheme(theme) {
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   try { localStorage.setItem('tk-theme', theme); } catch {}
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#08101c' : '#1971eb');
+  if (meta) meta.setAttribute('content', dark ? '#000000' : '#1971eb');
   const btn = document.getElementById('themeToggle');
   if (btn) {
     btn.innerHTML = dark ? icon('sun') : icon('moon');
@@ -291,6 +291,12 @@ export function currentTheme() {
 }
 
 export function toggleTheme() {
+  // A short fade between themes, unless the device asks for less motion.
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const root = document.documentElement;
+    root.classList.add('theme-fade');
+    setTimeout(() => root.classList.remove('theme-fade'), 400);
+  }
   applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
 }
 
