@@ -137,25 +137,31 @@
     function renderDay() {
       const key = ymd(selected), today = todayKey();
       document.getElementById('dayTitle').textContent = `${formatDate(selected) || 'Mga event'}${key === today ? ' · Today' : ''}`;
-      const hits = items.filter(a => onDay(a, key));
+      const hits = items.filter(a => onDay(a, key)).sort((x, y) => (x.call_time ? 1 : 0) - (y.call_time ? 1 : 0) || String(x.call_time || '').localeCompare(String(y.call_time || '')) || String(x.title).localeCompare(String(y.title)));
       const box = document.getElementById('dayList');
       if (!hits.length) {
-        box.innerHTML = '<div class="card empty">Walang anunsyo sa araw na ito.</div>';
+        const n = nextUp(items, today);
+        box.innerHTML = `<div class="card empty day-empty"><h3>${key < today ? 'Nothing was planned' : 'Nothing planned'}</h3><p>${key < today ? 'No activity or deadline fell on this day.' : 'A free day. Enjoy the rest.'}</p>${n && n.date !== key ? `<button type="button" class="btn" data-jump="${n.date}">Next: ${escapeHtml(n.post.title)}, ${escapeHtml(relativeDays(n.inDays))}</button>` : ''}</div>`;
+        box.querySelector('[data-jump]')?.addEventListener('click', e => { selected = parseDateValue(e.currentTarget.dataset.jump); cursor = new Date(selected.getFullYear(), selected.getMonth(), 1); renderMonth(); renderDay(); });
         return;
       }
       box.innerHTML = hits.map(a => {
         const act = isActivityOn(a, key), dl = isDeadlineOn(a, key), s = spanOf(a);
-        const badges = [
+        const live = act && s && today >= s.start && today <= s.end;
+        const past = key < today;
+        const gap = dayNum(key) - dayNum(today);
+        const chips = [
           act ? `<span class="badge badge-cat">Activity${dayOfLabel(a, key) ? ' · ' + dayOfLabel(a, key) : ''}</span>` : '',
-          act && s && today >= s.start && today <= s.end ? '<span class="badge day-live">Happening now</span>' : '',
-          dl ? `<span class="badge badge-cat">Deadline${key === today ? ' · due today' : key > today ? ' · ' + relativeDays(dayNum(key) - dayNum(today)) : ''}</span>` : ''
+          live ? '<span class="badge day-live">Happening now</span>' : '',
+          dl ? `<span class="badge badge-cat dl-chip${past ? ' late' : ''}">${past ? 'Deadline passed' : gap === 0 ? 'Due today' : gap + (gap === 1 ? ' day left' : ' days left')}</span>` : ''
         ].join(' ');
-        return `<a class="card day-card" href="/announcement.html?id=${encodeURIComponent(a.id)}" style="display:block;--k:${kindOf(a)}">
-          ${badges}
-          <p class="meta">${[a.venue ? escapeHtml(a.venue) : '', a.call_time ? 'Call time ' + escapeHtml(a.call_time.slice(0, 5)) + ' PHT' : ''].filter(Boolean).join(' · ')}</p><h3 style="margin-top:8px">${escapeHtml(a.title)}</h3>
-          <p class="meta">${s ? escapeHtml(rangeText(s.start, s.end)) + (dl ? ' · ' : '') : ''}${dl ? 'Due ' + escapeHtml(short(a.deadline_date)) : ''}</p>
+        const rail = a.call_time ? `<b>${escapeHtml(a.call_time.slice(0, 5))}</b><small>PHT</small>` : '<small>All day</small>';
+        return `<a class="card day-card${past ? ' past' : ''}${dl && past ? ' overdue' : ''}" href="/announcement.html?id=${encodeURIComponent(a.id)}" style="--k:${kindOf(a)}">
+          <span class="day-rail">${rail}</span>
+          <span class="day-main">${chips}<h3>${escapeHtml(a.title)}</h3>
+          <p class="meta">${[a.venue ? escapeHtml(a.venue) : '', s ? escapeHtml(rangeText(s.start, s.end)) : '', dl ? 'Due ' + escapeHtml(short(a.deadline_date)) : ''].filter(Boolean).join(' · ')}</p></span>
         </a>`;
-      }).join('');
+      }).join('') + '<details class="cal-legend"><summary>What the colours mean</summary><ul><li style="--k:red">Deadline</li><li style="--k:blue">Contribution</li><li style="--k:yellow">Reminder</li><li style="--k:green">Needs your sign-off</li><li style="--k:cream">General</li></ul></details>';
     }
 
     function shiftMonth(delta) { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1); selected = new Date(cursor); renderMonth(delta < 0 ? 'prev' : 'next'); renderDay(); }
