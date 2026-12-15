@@ -73,6 +73,7 @@ function emptyHtml() {
 }
 function render() {
   renderChips();
+  queueMicrotask(sizeStage);
   const list = visible();
   $('cbSummary').textContent = loadFailed ? 'Could not load' : `${list.length} of ${posts.length} ${posts.length === 1 ? 'note' : 'notes'}${tracking ? `, ${posts.filter(p => !readState(p, receiptOf(p)).read).length} unread` : ''}`;
   const board = view === 'board';
@@ -119,6 +120,36 @@ const vpEl = $('cbViewport');
 attachZoomPan(vpEl, { getZoom: () => zoom, zoomAt, fit, ignore: '.cb-note, .cb-zoom' });
 $('zoomLabel').onclick = fit;
 new ResizeObserver(() => { if (view !== 'board') return; if (pickColumns()) render(); if (!userZoomed) fit(); }).observe($('cbViewport'));
+
+// ---------- board size and full screen ----------
+// The board fills the screen below the page header (and above the phone navigation bar).
+const root = document.documentElement;
+const isFull = () => root.classList.contains('cb-full');
+function sizeStage() {
+  const vp = $('cbViewport');
+  if (isFull()) { vp.style.height = ''; return; }
+  const nav = document.querySelector('.mobile-bottom-nav');
+  const reserve = (nav && getComputedStyle(nav).display !== 'none' ? nav.offsetHeight : 0) + 16;
+  const top = vp.getBoundingClientRect().top + scrollY;
+  vp.style.height = `${Math.max(360, Math.round(innerHeight - top - reserve))}px`;
+}
+function setFull(on) {
+  if (on === isFull()) return;
+  root.classList.toggle('cb-full', on);
+  $('cbFull').setAttribute('aria-pressed', String(on)); $('cbFullLabel').textContent = on ? 'Exit full screen' : 'Full screen';
+  // Real full screen where the browser allows it (desktop, Android). iPhone Safari does not, so the page fills the window instead.
+  try {
+    if (on && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch { /* the in-page full screen still works */ }
+  if (on) scrollTo(0, 0);
+  sizeStage(); userZoomed = false; if (pickColumns()) render(); if (view === 'board') fit();
+}
+$('cbFull').onclick = () => setFull(!isFull());
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) setFull(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && isFull() && $('cbSheet').hidden) setFull(false); });
+addEventListener('resize', sizeStage);
+addEventListener('orientationchange', () => setTimeout(sizeStage, 200));
 
 // ---------- controls ----------
 $('cbChips').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (b) { kind = b.dataset.kind; render(); } });
@@ -207,6 +238,7 @@ const cached = peekCommunityData();
 if (cached) { take(cached); render(); fit(); }
 hydrateIcons(document);
 pickColumns();
+sizeStage();
 await load();
 // A link with ?open=<id> opens that note straight away.
 { const wanted = new URLSearchParams(location.search).get('open'); if (wanted && posts.some(x => x.id === wanted)) openSheet(wanted); }
