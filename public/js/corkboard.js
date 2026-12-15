@@ -28,31 +28,36 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // ---------- notes ----------
 function dateRows(p) {
   const rows = [];
-  if (p.starts_at) rows.push(`<span>${icon('clock')}${esc(p.ends_at && p.ends_at !== p.starts_at ? `${short(p.starts_at)} to ${short(p.ends_at)}` : short(p.starts_at))}${p.call_time ? `<small>${esc(p.call_time.slice(0, 5))} PHT</small>` : ''}</span>`);
-  if (p.deadline_date) rows.push(`<span>${icon('doc')}Due ${esc(short(p.deadline_date))}</span>`);
+  if (p.starts_at) rows.push(`<span>${icon('clock')}<b class="cb-hand">${esc(p.ends_at && p.ends_at !== p.starts_at ? `${short(p.starts_at)} to ${short(p.ends_at)}` : short(p.starts_at))}</b>${p.call_time ? `<small>${esc(p.call_time.slice(0, 5))} PHT</small>` : ''}</span>`);
+  if (p.deadline_date) rows.push(`<span>${icon('doc')}Due <b class="cb-hand">${esc(short(p.deadline_date))}</b></span>`);
   return rows.join('');
 }
+// How each note is fixed to the board: pins, washi tape or a paperclip. Stable per note, so it never shuffles on refresh.
+const hashOf = id => [...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+const fixOf = (k, id) => k === 'cream' ? 'clip' : k === 'yellow' ? 'tape' : (k === 'blue' || k === 'green') && hashOf(id) % 4 === 0 ? 'tape' : 'pin';
 const short = d => formatDate(d).replace(/, (\d{4})$/, ', $1');
 function noteHtml(p, { tilt = true } = {}) {
   const k = kindOf(p), meta = KINDS[k], status = cardStatus(p, receiptOf(p)), rs = readState(p, receiptOf(p));
   const prio = priorityOf(p), files = (p.attachments || []).length;
+  const stamped = status.code === 'done' || status.code === 'overdue';
   const author = p.created_by_user?.full_name || 'Coordinator';
   const tags = [
     prio === 'high' ? '<span class="cb-tag p-high">High priority</span>' : prio === 'low' ? '<span class="cb-tag">Low priority</span>' : '',
-    status.label ? `<span class="cb-tag s-${status.code}">${esc(status.label)}</span>` : '',
+    status.label && !stamped ? `<span class="cb-tag s-${status.code}">${esc(status.label)}</span>` : '',
     tracking && !rs.read ? '<span class="cb-tag new">New</span>' : '',
     tracking && rs.needsResponse ? '<span class="cb-tag">Got it! needed</span>' : '',
     files ? `<span class="cb-tag">${files} ${files === 1 ? 'file' : 'files'}</span>` : '',
     p.voice_url ? '<span class="cb-tag">Voice</span>' : ''
   ].join('');
-  return `<button type="button" class="cb-note" data-id="${esc(p.id)}" data-kind="${k}" style="${tilt ? `--tilt:${tiltOf(p.id)}deg` : ''}" aria-label="${esc(meta.label)}: ${esc(p.title)}">
+  return `<button type="button" class="cb-note" data-id="${esc(p.id)}" data-kind="${k}" data-fix="${fixOf(k, p.id)}" style="${tilt ? `--tilt:${tiltOf(p.id)}deg` : ''}" aria-label="${esc(meta.label)}: ${esc(p.title)}">
     <i class="cb-pin" aria-hidden="true"></i>
     <span class="cb-kind">${esc(meta.short)}${p.is_pinned ? '<span class="cb-flag">Pinned</span>' : ''}</span>
     <span class="cb-title">${esc(p.title)}</span>
     <span class="cb-text">${esc(p.content)}</span>
     <span class="cb-dates">${dateRows(p)}</span>
     ${tags ? `<span class="cb-chiprow">${tags}</span>` : ''}
-    <span class="cb-foot"><span class="grow">${esc(author)}</span><span>Posted ${esc(formatDate(p.created_at))}</span></span>
+    ${stamped ? `<span class="cb-stamp s-${status.code}" aria-hidden="true">${esc(status.code === 'done' ? 'Done' : 'Overdue')}</span>` : ''}
+    <span class="cb-foot"><span class="cb-av" aria-hidden="true">${esc(author.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</span><span class="grow">${esc(author)}</span><span>${esc(formatDate(p.created_at).replace(/, \d{4}$/, ''))}</span>${k === 'green' ? `<i class="cb-box${status.code === 'done' ? ' on' : ''}" aria-hidden="true"></i>` : ''}</span>
   </button>`;
 }
 
@@ -165,8 +170,10 @@ let lastFocus = null;
 function openSheet(id) {
   const p = posts.find(x => x.id === id); if (!p) return;
   lastFocus = document.activeElement; openId = id; fillSheet(p);
+  const panel = $('cbSheet').querySelector('.cb-sheet-panel');
+  panel.dataset.kind = kindOf(p); panel.dataset.fix = fixOf(kindOf(p), p.id);
   $('cbSheet').hidden = false; document.body.style.overflow = 'hidden';
-  $('cbSheet').querySelector('.cb-sheet-panel').focus();
+  panel.focus();
 }
 function closeSheet() {
   openId = null; $('cbSheet').hidden = true; document.body.style.overflow = '';
@@ -193,9 +200,11 @@ function fillSheet(p) {
   const cover = p.cover_image_url;
   const files = p.attachments || [];
   $('cbSheetBody').innerHTML = `
+    <header class="cb-d-paper">
     <span class="cb-d-kind" style="--paper:var(--paper-${k});--pin:var(--pin-${k})">${esc(meta.label)}${p.is_pinned ? ' · Pinned' : ''}</span>
     <h2 id="cbSheetTitle" class="cb-d-title">${esc(p.title)}</h2>
     <div class="cb-d-meta"><span>By ${esc(author)}</span><span>${esc(relativeTime(p.created_at))}</span>${p.updated_at && p.updated_at !== p.created_at ? '<span>Edited</span>' : ''}</div>
+    </header>
     ${cover ? `<img class="cb-d-cover" src="${esc(cover)}" alt="" loading="lazy">` : ''}
     ${state}
     <div class="cb-d-body">${esc(p.content)}</div>
