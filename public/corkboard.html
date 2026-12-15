@@ -18,14 +18,17 @@
           <button type="button" id="viewBoard" aria-pressed="true">Board</button>
           <button type="button" id="viewList" aria-pressed="false">List</button>
         </div>
+        <button type="button" class="btn secondary cb-fs" id="cbFull" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span id="cbFullLabel">Full screen</span></button>
         <a class="btn" id="cbNew" href="/admin.html" hidden>New note</a>
       </div>
     </section>
+    <div class="cb-filterbar">
     <div class="cb-tools">
       <div class="search-field"><span class="icon" data-icon="search"></span><input id="cbSearch" type="search" aria-label="Search the corkboard" placeholder="Search notes, venues, people…" autocomplete="off"></div>
       <label class="cb-toggle"><input type="checkbox" id="cbMine"><span>Needs my response</span></label>
     </div>
     <div id="cbChips" class="cb-chips" role="group" aria-label="Note colors"></div>
+    </div>
 
     <section class="cb-stage" aria-label="Corkboard">
       <div id="cbViewport" class="cb-viewport" tabindex="0" aria-label="Corkboard notes. Scroll to see more.">

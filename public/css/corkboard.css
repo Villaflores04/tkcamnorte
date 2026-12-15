@@ -6,8 +6,8 @@
   --pin-red:#c1352a;--pin-blue:#2b63c9;--pin-yellow:#d49a0c;--pin-green:#2f8a3e;--pin-cream:#c0657a;
   --tape-red:#b52a20;--tape-blue:#1f4ea8;--tape-yellow:#9a6d00;--tape-green:#226a2f;--tape-cream:#8c4256;
 }
-.cb-page{max-width:1280px;margin:0 auto;padding:22px 20px calc(96px + env(safe-area-inset-bottom))}
-.cb-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.cb-page{max-width:1600px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
+.cb-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .cb-head h1{font-size:clamp(1.5rem,4vw,2rem)}
 .cb-head-actions{display:flex;gap:10px;align-items:center}
 .cb-seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
@@ -17,7 +17,7 @@
 .cb-tools .search-field{flex:1 1 260px}
 .cb-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.875rem;font-weight:600;color:var(--ink)}
 .cb-toggle input{width:20px;height:20px}
-.cb-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.cb-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .cb-chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:600 .8125rem var(--font-body);white-space:nowrap}
 .cb-chip i{width:12px;height:12px;border-radius:50%;background:var(--dot,var(--muted));box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--line-strong)}
 .cb-chip b{font-weight:700;color:var(--muted)}
@@ -109,6 +109,43 @@ html.dark .cb-d-state.warn{background:#3a1713;color:#ffb8ae}
   .cb-page{padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
   .cb-viewport{border-width:6px;border-radius:14px;height:clamp(380px,calc(100dvh - 330px),900px)}
   .cb-zoom{right:12px;bottom:12px}
-  .cb-head-actions .btn{display:none}
+  .cb-head-actions #cbNew{display:none}
 }
 @media (prefers-reduced-motion:reduce){.cb-note{transition:none}}
+
+/* Roomier board, and an optional full-screen mode. */
+.cb-fs{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+@media (max-width:640px){
+  .cb-page{padding:8px 8px calc(84px + env(safe-area-inset-bottom))}
+  .cb-head h1{display:none}
+  .cb-head{align-items:center;margin-bottom:6px}
+  .cb-head>div:first-child{flex:1;min-width:0}
+  .cb-tools{margin-bottom:4px}
+  .cb-fs #cbFullLabel{display:none}
+  .cb-fs{padding:0 12px}
+}
+/* Full screen: the page header and navigation go away; a slim bar keeps Exit, Board/List and the color filters. */
+html.cb-full,html.cb-full body{overflow:hidden}
+html.cb-full .topbar,html.cb-full #bottomNavHost,html.cb-full .mobile-bottom-nav,html.cb-full .cb-tools,html.cb-full #cbNew,html.cb-full .cb-head h1,html.cb-full #cbSummary{display:none!important}
+html.cb-full .cb-page{position:fixed;inset:0;z-index:50;max-width:none;margin:0;padding:calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:var(--bg)}
+html.cb-full .cb-head{flex-wrap:nowrap;margin-bottom:4px}
+html.cb-full .cb-head-actions{width:100%;justify-content:space-between}
+html.cb-full .cb-head-actions .cb-fs{order:-1}
+html.cb-full .cb-fs #cbFullLabel{display:inline}
+html.cb-full .cb-stage{flex:1;min-height:0}
+html.cb-full .cb-viewport{height:100%!important;border-width:6px;border-radius:12px}
+html.cb-full .cb-list{flex:1;min-height:0;overflow:auto}
+
+/* One tight row of filters on wide screens; stacked but compact on phones. */
+.cb-filterbar{display:flex;align-items:center;gap:12px;margin-bottom:8px;min-width:0}
+.cb-filterbar .cb-tools{margin:0;flex:0 1 auto;flex-wrap:nowrap}
+.cb-filterbar .cb-tools .search-field{flex:0 1 280px;min-width:160px}
+.cb-filterbar .cb-chips{flex:1;min-width:0;padding:2px 2px 4px}
+.cb-toggle{white-space:nowrap}
+@media (max-width:899px){
+  .cb-filterbar{flex-direction:column;align-items:stretch;gap:4px}
+  .cb-filterbar .cb-tools{flex-wrap:nowrap}
+  .cb-filterbar .cb-tools .search-field{flex:1 1 auto;min-width:0}
+  .cb-filterbar .cb-toggle{font-size:.8125rem}
+}
+html.cb-full .cb-filterbar{margin-bottom:4px}
