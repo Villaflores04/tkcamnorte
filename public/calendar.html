@@ -6,7 +6,7 @@
   <title>Kalendaryo · TK Cam Norte</title>
   <meta name="theme-color" content="#0A2048">
   <script>(function(){try{var t=localStorage.getItem('tk-theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"><link rel="stylesheet" href="/css/hub.css"><link rel="modulepreload" href="/js/common.js"><link rel="modulepreload" href="/js/dates.js"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"><link rel="stylesheet" href="/css/hub.css"><link rel="stylesheet" href="/css/schedule.css"><link rel="modulepreload" href="/js/common.js"><link rel="modulepreload" href="/js/dates.js"></head>
 <body>
   <header class="topbar">
     <a class="brand" href="/">
@@ -23,10 +23,12 @@
     <section class="page-head"><h1>Schedule</h1>
       <p>Activity dates and deadlines, in Philippine time.</p>
     </section>
+    <section id="nowCard" class="now-card" aria-live="polite" aria-label="Happening now"></section>
     <section class="card">
       <div class="cal-nav">
         <button type="button" id="prevMonth"><span class="icon" data-icon="chevronLeft" aria-hidden="true"></span></button>
         <strong id="monthLabel"></strong>
+        <button type="button" id="todayBtn" class="cal-today" aria-label="Go to today">Today</button>
         <button type="button" id="nextMonth"><span class="icon" data-icon="chevronRight" aria-hidden="true"></span></button>
       </div>
       <div class="cal-grid" id="calGrid"></div>
@@ -40,6 +42,8 @@
   <script type="module">
     import { requireAuth, initShell, apiJson, escapeHtml, formatDate, categoryLabel, bottomNav, parseDateValue, getCommunityData, peekCommunityData, getToken } from '/js/common.js';
     import { todayKey } from '/js/dates.js';
+    import { spanOf, isActivityOn, isDeadlineOn, dayOfLabel, happeningNow, nextUp, monthLayout, relativeDays, dayNum } from '/js/schedule-logic.js';
+    import { kindOf, KINDS } from '/js/board.js';
     const communityRequest = getToken() ? getCommunityData() : null;
     const user = await requireAuth();
     if (!user) throw new Error('auth');
@@ -56,69 +60,107 @@
       if (Number.isNaN(x.getTime())) return '';
       return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
     }
-    function onDay(a, day) {
-      const activity = a.starts_at && day >= a.starts_at && day <= (a.ends_at || a.starts_at);
-      return Boolean(activity || a.deadline_date === day);
-    }
+    const onDay = (a, day) => isActivityOn(a, day) || isDeadlineOn(a, day);
+    const short = d => parseDateValue(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+    const rangeText = (start, end) => start === end ? short(start) : start.slice(0, 7) === end.slice(0, 7) ? `${short(start)}–${parseDateValue(end).getDate()}` : `${short(start)} – ${short(end)}`;
+    const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-    function renderMonth() {
-      const year = cursor.getFullYear();
-      const month = cursor.getMonth();
-      document.getElementById('monthLabel').textContent = cursor.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
-      const firstDow = new Date(year, month, 1).getDay();
-      const days = new Date(year, month + 1, 0).getDate();
-      const marked = new Set();
-      for (let day=1;day<=days;day++) { const key = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`; if (items.some(a => onDay(a,key))) marked.add(key); }
-      const cells = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<div class="cal-dow">${d}</div>`);
-      for (let i = 0; i < firstDow; i++) cells.push('<div></div>');
-      const today = todayKey();
-      const sel = ymd(selected);
-      for (let day = 1; day <= days; day++) {
-        const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const cls = ['cal-day', marked.has(date) ? 'has' : '', date === sel ? 'selected' : '', date === today ? 'today' : ''].filter(Boolean).join(' ');
-        cells.push(`<button type="button" class="${cls}" aria-label="${formatDate(date)}${marked.has(date) ? ', has scheduled updates' : ''}" aria-pressed="${date === sel}" data-day="${date}">${day}</button>`);
+    // ---- Happening now ----
+    function renderNow() {
+      const today = todayKey(), box = document.getElementById('nowCard');
+      const live = happeningNow(items, today);
+      if (live.length) {
+        box.innerHTML = `<h2 class="now-title"><span class="now-dot" aria-hidden="true"></span>Happening now</h2>` + live.map(e => {
+          const p = e.post;
+          return `<a class="now-item" href="/announcement.html?id=${encodeURIComponent(p.id)}" style="--k:${e.kind}">
+            <span class="now-when">${e.days > 1 ? `Day ${e.day} of ${e.days} · ${e.left ? `${plural(e.left, 'day')} left` : 'last day'}` : 'Today'}</span>
+            <strong>${escapeHtml(p.title)}</strong>
+            <span class="now-meta">${escapeHtml(rangeText(e.start, e.end))}${p.call_time ? ' · ' + escapeHtml(p.call_time.slice(0, 5)) + ' PHT' : ''}${p.venue ? ' · ' + escapeHtml(p.venue) : ''}</span>
+            ${e.days > 1 ? `<span class="now-bar" role="img" aria-label="${e.progress}% of the event has passed"><i style="width:${e.progress}%"></i></span>` : ''}
+          </a>`;
+        }).join('');
+        return;
       }
-      const grid = document.getElementById('calGrid');
-      grid.innerHTML = cells.join('');
-      grid.querySelectorAll('[data-day]').forEach((btn) => {
-        btn.onclick = () => {
-          selected = parseDateValue(btn.dataset.day);
-          renderMonth();
-          renderDay();
-        };
+      const n = nextUp(items, today);
+      box.innerHTML = `<h2 class="now-title idle">Nothing is happening today</h2>` + (n ? `<button type="button" class="now-item next" data-jump="${n.date}" style="--k:${n.kind}">
+          <span class="now-when">Next up · ${n.type === 'Deadline' ? 'Deadline' : 'Starts'} ${relativeDays(n.inDays)}</span>
+          <strong>${escapeHtml(n.post.title)}</strong>
+          <span class="now-meta">${escapeHtml(formatDate(n.date))} · Show on calendar</span>
+        </button>` : '<p class="now-meta">No upcoming activities yet.</p>');
+      box.querySelector('[data-jump]')?.addEventListener('click', e => {
+        selected = parseDateValue(e.currentTarget.dataset.jump);
+        cursor = new Date(selected.getFullYear(), selected.getMonth(), 1);
+        renderMonth(); renderDay();
+        document.getElementById('calGrid').scrollIntoView({ block: 'center', behavior: 'smooth' });
       });
     }
 
+    // ---- Month grid with event bands ----
+    function renderMonth() {
+      const year = cursor.getFullYear(), month = cursor.getMonth();
+      document.getElementById('monthLabel').textContent = cursor.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
+      const today = todayKey(), sel = ymd(selected);
+      const liveIds = new Set(happeningNow(items, today).map(e => e.post.id));
+      const liveDays = new Set();
+      for (const a of items) if (liveIds.has(a.id)) { const s = spanOf(a); for (let n = dayNum(s.start); n <= dayNum(s.end); n++) liveDays.add(new Date(n * 86400000).toISOString().slice(0, 10)); }
+      const weeks = monthLayout(items, year, month);
+      const dow = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+      const rows = weeks.map(w => {
+        const days = w.cells.map((date, ci) => {
+          if (!date) return '<div class="cal-blank"></div>';
+          const deadlines = items.filter(a => isDeadlineOn(a, date)).length, acts = items.filter(a => isActivityOn(a, date)).length;
+          const cls = ['cal-day', acts || deadlines ? 'has' : '', liveDays.has(date) ? 'in-live' : '', date === sel ? 'selected' : '', date === today ? 'today' : ''].filter(Boolean).join(' ');
+          const label = `${formatDate(date)}${date === today ? ', today' : ''}${acts ? `, ${plural(acts, 'activity')}`.replace('activitys', 'activities') : ''}${deadlines ? `, ${plural(deadlines, 'deadline')}` : ''}`;
+          return `<button type="button" class="${cls}" aria-label="${label}" aria-pressed="${date === sel}" data-day="${date}"><span class="cal-num">${Number(date.slice(8))}</span>${deadlines ? '<i class="cal-dl" aria-hidden="true"></i>' : ''}${w.hidden[ci] ? `<i class="cal-more" aria-hidden="true">+${w.hidden[ci]}</i>` : ''}</button>`;
+        }).join('');
+        const bands = w.bands.map(b => `<span class="cal-band${liveIds.has(b.id) ? ' live' : ''}${b.left ? ' cont-l' : ''}${b.right ? ' cont-r' : ''}" style="--k:${b.kind};grid-column:${b.col} / span ${b.span};grid-row:${b.lane + 1}" title="${escapeHtml(b.post.title)}">${b.span > 1 || !b.left ? `<em>${escapeHtml(b.post.title)}</em>` : ''}</span>`).join('');
+        return `<div class="cal-week"><div class="cal-days">${days}</div><div class="cal-bands">${bands}</div></div>`;
+      }).join('');
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = `<div class="cal-dows">${dow}</div>${rows}`;
+      grid.querySelectorAll('[data-day]').forEach(btn => {
+        btn.onclick = () => { selected = parseDateValue(btn.dataset.day); renderMonth(); renderDay(); };
+      });
+    }
+
+    // ---- What is on the chosen date ----
     function renderDay() {
-      const key = ymd(selected);
-      document.getElementById('dayTitle').textContent = formatDate(selected) || 'Mga event';
-      const hits = items.filter((a) => onDay(a,key));
+      const key = ymd(selected), today = todayKey();
+      document.getElementById('dayTitle').textContent = `${formatDate(selected) || 'Mga event'}${key === today ? ' · Today' : ''}`;
+      const hits = items.filter(a => onDay(a, key));
       const box = document.getElementById('dayList');
       if (!hits.length) {
         box.innerHTML = '<div class="card empty">Walang anunsyo sa araw na ito.</div>';
         return;
       }
-      box.innerHTML = hits.map((a) => `
-        <a class="card" href="/announcement.html?id=${encodeURIComponent(a.id)}" style="display:block">
-          <span class="badge badge-cat">${a.deadline_date === key ? 'Deadline' : 'Activity'}</span>
-          <p class="meta">${escapeHtml(a.venue || '')}${a.call_time ? ' · Call time '+escapeHtml(a.call_time.slice(0,5))+' PHT' : ''}</p><h3 style="margin-top:8px">${escapeHtml(a.title)}</h3>
-          <p class="meta">${a.starts_at || a.ends_at ? `${escapeHtml(formatDate(a.starts_at) || '—')} → ${escapeHtml(formatDate(a.ends_at || a.deadline_date) || '—')}` : escapeHtml(formatDate(a.deadline_date))}</p>
-        </a>
-      `).join('');
+      box.innerHTML = hits.map(a => {
+        const act = isActivityOn(a, key), dl = isDeadlineOn(a, key), s = spanOf(a);
+        const badges = [
+          act ? `<span class="badge badge-cat">Activity${dayOfLabel(a, key) ? ' · ' + dayOfLabel(a, key) : ''}</span>` : '',
+          act && s && today >= s.start && today <= s.end ? '<span class="badge day-live">Happening now</span>' : '',
+          dl ? `<span class="badge badge-cat">Deadline${key === today ? ' · due today' : key > today ? ' · ' + relativeDays(dayNum(key) - dayNum(today)) : ''}</span>` : ''
+        ].join(' ');
+        return `<a class="card day-card" href="/announcement.html?id=${encodeURIComponent(a.id)}" style="display:block;--k:${kindOf(a)}">
+          ${badges}
+          <p class="meta">${[a.venue ? escapeHtml(a.venue) : '', a.call_time ? 'Call time ' + escapeHtml(a.call_time.slice(0, 5)) + ' PHT' : ''].filter(Boolean).join(' · ')}</p><h3 style="margin-top:8px">${escapeHtml(a.title)}</h3>
+          <p class="meta">${s ? escapeHtml(rangeText(s.start, s.end)) + (dl ? ' · ' : '') : ''}${dl ? 'Due ' + escapeHtml(short(a.deadline_date)) : ''}</p>
+        </a>`;
+      }).join('');
     }
 
-    document.getElementById('prevMonth').onclick = () => { cursor.setMonth(cursor.getMonth() - 1); selected = new Date(cursor); renderMonth(); renderDay(); };
-    document.getElementById('nextMonth').onclick = () => { cursor.setMonth(cursor.getMonth() + 1); selected = new Date(cursor); renderMonth(); renderDay(); };
+    document.getElementById('prevMonth').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); selected = new Date(cursor); renderMonth(); renderDay(); };
+    document.getElementById('nextMonth').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1); selected = new Date(cursor); renderMonth(); renderDay(); };
+    document.getElementById('todayBtn').onclick = () => { selected = parseDateValue(todayKey()); cursor = new Date(selected.getFullYear(), selected.getMonth(), 1); renderMonth(); renderDay(); };
+    const render = () => { renderNow(); renderMonth(); renderDay(); };
 
     const cached = peekCommunityData();
-    if (cached) { items = cached.announcements || []; renderMonth(); renderDay(); }
+    if (cached) { items = cached.announcements || []; render(); }
     const { ok, data, error } = await (communityRequest || getCommunityData());
     // If the refresh fails but a saved schedule is already showing, keep showing it.
     if (ok || !cached) {
       items = ok ? data.announcements : [];
-      renderMonth();
+      render();
     if (!ok) { document.getElementById('dayList').innerHTML = `<div class="card empty"><h3>Unable to load schedule</h3><p>${escapeHtml(error)}</p><button class="btn" id="retrySchedule">Try again</button></div>`; document.getElementById('retrySchedule').onclick = () => location.reload(); }
-      else renderDay();
     }
   </script>
 </body>
