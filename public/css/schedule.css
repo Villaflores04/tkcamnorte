@@ -129,3 +129,35 @@ html.dark .cal-days .cal-day.wk .cal-num{color:#f3a99d}
 .cal-legend ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 14px;padding:6px 0;margin:0}
 .cal-legend li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--tape-cream)}
 .cal-legend li[style*="red"]::before{background:var(--tape-red)}.cal-legend li[style*="blue"]::before{background:var(--tape-blue)}.cal-legend li[style*="yellow"]::before{background:var(--tape-yellow)}.cal-legend li[style*="green"]::before{background:var(--tape-green)}
+
+/* Full screen button and mode */
+.sc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sc-head>div{min-width:0}
+.sc-fs{display:inline-flex;align-items:center;gap:8px;min-height:44px;flex:none}
+@media (max-width:640px){.sc-fs #scFullLabel{display:none}.sc-fs{padding:0 12px}}
+html.sc-full,html.sc-full body{overflow:hidden}
+html.sc-full .topbar,html.sc-full #bottomNavHost,html.sc-full .mobile-bottom-nav,html.sc-full #nowCard,html.sc-full .sc-head>div>p,html.sc-full .day-peek{display:none!important}
+html.sc-full main.container{position:fixed;inset:0;z-index:50;max-width:none;margin:0;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:auto;background:var(--bg);-webkit-overflow-scrolling:touch}
+html.sc-full .sc-head{margin:0 0 4px}
+html.sc-full .sc-head h1{font-size:1.25rem;margin:0}
+html.sc-full .sc-fs #scFullLabel{display:inline}
+html.sc-full .planner{margin-top:26px;margin-bottom:14px}
+html.sc-full .cal-days .cal-day,html.sc-full .cal-blank{min-height:max(78px,calc((100dvh - 360px) / 6))}
+
+/* Small phones: keep the month bar inside the sheet and the dates readable */
+.cal-nav>button:not(.cal-today){flex:none}
+.cal-nav strong{min-width:0}
+@media (max-width:400px){
+  .planner{padding-left:10px;padding-right:10px}
+  .cal-nav{gap:4px}
+  .cal-nav>button:not(.cal-today){width:40px}
+  .cal-nav .cal-today{padding:0 10px;font-size:.8125rem}
+  .cal-nav strong{font-size:1.3125rem}
+  .cal-nav strong small{display:block;margin:2px 0 0;font-size:.875rem}
+  .cal-days,.cal-dows{gap:3px}
+  .cal-bands{column-gap:3px}
+  .cal-days .cal-day{padding:4px 3px}
+  .cal-dl{right:3px;top:5px;width:7px;height:7px}
+  .cal-more{right:12px;top:5px}
+  .sc-head p{font-size:.875rem}
+}

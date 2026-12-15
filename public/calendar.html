@@ -20,8 +20,9 @@
     <ul class="nav-links" id="navLinks"></ul>
   </header>
   <main class="container">
-    <section class="page-head"><h1>Schedule</h1>
-      <p>Activity dates and deadlines, in Philippine time.</p>
+    <section class="page-head sc-head"><div><h1>Schedule</h1>
+      <p>Activity dates and deadlines, in Philippine time.</p></div>
+      <button type="button" class="btn secondary sc-fs" id="scFull" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span id="scFullLabel">Full screen</span></button>
     </section>
     <section id="nowCard" class="now-card" aria-live="polite" aria-label="Happening now"></section>
     <section class="card planner">
@@ -164,6 +165,22 @@
       }).join('') + '<details class="cal-legend"><summary>What the colours mean</summary><ul><li style="--k:red">Deadline</li><li style="--k:blue">Contribution</li><li style="--k:yellow">Reminder</li><li style="--k:green">Needs your sign-off</li><li style="--k:cream">General</li></ul></details>';
     }
 
+    // Full screen: the planner fills the window. Real full screen where the browser allows it; iPhone Safari does not, so the page covers the window instead.
+    const htmlEl = document.documentElement, isFull = () => htmlEl.classList.contains('sc-full');
+    function setFull(on) {
+      if (on === isFull()) return;
+      htmlEl.classList.toggle('sc-full', on);
+      document.getElementById('scFull').setAttribute('aria-pressed', String(on));
+      document.getElementById('scFullLabel').textContent = on ? 'Exit full screen' : 'Full screen';
+      try {
+        if (on && htmlEl.requestFullscreen && !document.fullscreenElement) htmlEl.requestFullscreen().catch(() => {});
+        if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      } catch { /* the in-page full screen still works */ }
+      scrollTo(0, 0);
+    }
+    document.getElementById('scFull').onclick = () => setFull(!isFull());
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) setFull(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && isFull()) setFull(false); });
     function shiftMonth(delta) { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1); selected = new Date(cursor); renderMonth(delta < 0 ? 'prev' : 'next'); renderDay(); }
     document.getElementById('prevMonth').onclick = () => shiftMonth(-1);
     document.getElementById('nextMonth').onclick = () => shiftMonth(1);
