@@ -107,15 +107,15 @@ body.sh-body-page,body.sh-body-page:not(.auth-page){margin:0;padding:0;overflow:
   .sh-top-actions .btn-ghost{display:none}
 }
 @media (min-width:721px){.sh-tools{flex-wrap:wrap;overflow-x:visible}}
-html.dark .sh-top{background:#050c1a}
-html.dark .sh-scroll,html.dark body.sh-body-page{background:#0e1b34}
-html.dark .sh-cell{background:#0e1b34}
-html.dark .sh-cell.is-editing input{background:#0a1530}
-html.dark .sh-hd,html.dark .sh-rn,html.dark .sh-corner{background:#13244a}
+html.dark .sh-top{background:#040404}
+html.dark .sh-scroll,html.dark body.sh-body-page{background:#0f0f0f}
+html.dark .sh-cell{background:#0f0f0f}
+html.dark .sh-cell.is-editing input{background:#0b0b0b}
+html.dark .sh-hd,html.dark .sh-rn,html.dark .sh-corner{background:#161616}
 html.dark .sh-hd.is-sel,html.dark .sh-rn.is-sel{background:#1f3a73;color:#e4eeff}
-html.dark .sh-tools,html.dark .sh-foot,html.dark .sh-tabs{background:#0b1730}
-html.dark .sh-tab.is-active{background:#0e1b34}
-html.dark .sh-fx,html.dark .sh-fx input{background:#0e1b34}
-html.dark .sh-fx input:focus{background:#0a1530}
-html.dark .sh-popup{background:#0e1b34}
+html.dark .sh-tools,html.dark .sh-foot,html.dark .sh-tabs{background:#0c0c0c}
+html.dark .sh-tab.is-active{background:#0f0f0f}
+html.dark .sh-fx,html.dark .sh-fx input{background:#0f0f0f}
+html.dark .sh-fx input:focus{background:#0b0b0b}
+html.dark .sh-popup{background:#0f0f0f}
 @media (prefers-reduced-motion:no-preference){.sh-swatch{transition:transform .08s}}
