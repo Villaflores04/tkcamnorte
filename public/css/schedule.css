@@ -7,16 +7,32 @@
 .now-title{display:flex;align-items:center;gap:10px;margin:0;font:700 1.0625rem var(--font-display)}
 .now-title.idle{color:var(--muted);font-weight:600}
 .now-dot{flex:none;margin-left:3px;width:11px;height:11px;border-radius:50%;background:#d6362b;box-shadow:0 0 0 0 #d6362b88}
-.now-item{--c:var(--tape-cream);display:grid;gap:4px;padding:14px 16px;border-radius:var(--r-md,14px);border:1px solid var(--line);border-left:7px solid var(--c);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;text-decoration:none}
+/* Ticket: the show on the left, a tear-off stub with the day counter on the right. */
+.now-row{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.now-item{--c:var(--tape-cream);--stub:112px;--cut:calc(100% - var(--stub));position:relative;display:block;flex:0 0 min(94%,460px);scroll-snap-align:start;padding:0;border:0;background:none;text-align:left;font:inherit;color:var(--ink);text-decoration:none;cursor:pointer;
+  filter:drop-shadow(0 0 .6px #00000066) drop-shadow(0 1px 1px #0000002e) drop-shadow(0 6px 8px #00000024)}
+.tk-body{display:grid;grid-template-columns:1fr var(--stub);min-height:118px;border-radius:14px;
+  background:linear-gradient(90deg,var(--c) 0 7px,transparent 7px),linear-gradient(180deg,#ffffff0f,#0000),var(--surface);
+  -webkit-mask:radial-gradient(circle 10px at var(--cut) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at var(--cut) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 10px at var(--cut) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at var(--cut) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
 .now-item[style*="--k:red"]{--c:var(--tape-red)}.now-item[style*="--k:blue"]{--c:var(--tape-blue)}.now-item[style*="--k:yellow"]{--c:var(--tape-yellow)}.now-item[style*="--k:green"]{--c:var(--tape-green)}.now-item[style*="--k:cream"]{--c:var(--tape-cream)}
-.now-item:hover{background:var(--soft)}
-.now-item strong{font:700 1.125rem/1.25 var(--font-display);overflow-wrap:anywhere}
+.now-item:hover{filter:drop-shadow(0 0 .6px #00000066) drop-shadow(0 1px 1px #0000002e) drop-shadow(0 10px 12px #0000002e)}
+.now-item:focus-visible{outline:3px solid var(--gold-bright,#e6b422);outline-offset:3px}
+.tk-main{display:grid;align-content:center;gap:4px;padding:14px 14px 14px 22px;min-width:0}
+.tk-main strong{font:700 1.1875rem/1.2 var(--font-display);overflow-wrap:anywhere}
+.tk-stub{display:grid;justify-items:center;align-content:center;gap:1px;padding:12px 8px;border-left:2px dotted color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 11%,transparent);color:var(--c);text-align:center}
+.tk-stub small{font:600 .75rem var(--font-body);opacity:.9}
+.tk-stub b{font:700 2.4rem/1 var(--font-display)}
+.tk-stub b.tk-time{font-size:1.65rem;letter-spacing:.01em}
+.tk-bar{width:70%;height:6px;margin-top:8px;border-radius:3px;background:color-mix(in srgb,var(--c) 22%,transparent);overflow:hidden}
+.tk-bar i{display:block;height:100%;background:var(--c)}
+html.dark .tk-stub{filter:brightness(1.6)}
 .now-when{font-weight:700;font-size:.8125rem;color:var(--c)}
 html.dark .now-when{filter:brightness(1.7)}
-.now-meta{font-size:.875rem;color:var(--muted)}
-.now-bar{display:block;height:8px;margin-top:4px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
-.now-bar i{display:block;height:100%;background:var(--c)}
-.now-item.next{border-style:dashed;border-left-style:solid}
+.now-meta{font-size:.875rem;color:var(--muted);overflow-wrap:anywhere}
+.now-item.next .tk-body{background:linear-gradient(90deg,var(--c) 0 7px,transparent 7px),repeating-linear-gradient(135deg,#0000 0 9px,color-mix(in srgb,var(--c) 7%,transparent) 9px 10px),var(--surface)}
+@media (max-width:420px){.now-item{--stub:96px;flex-basis:92%}.tk-body{min-height:112px}.tk-stub b{font-size:2.1rem}.tk-main{padding:12px 10px 12px 20px}}
+@media (prefers-reduced-motion:no-preference){.now-item{transition:filter .15s ease,transform .15s ease}.now-item:hover{transform:translateY(-2px)}}
 
 .cal-grid{display:block}
 .cal-dows{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}

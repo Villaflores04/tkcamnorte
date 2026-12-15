@@ -69,24 +69,31 @@
     function renderNow() {
       const today = todayKey(), box = document.getElementById('nowCard');
       const live = happeningNow(items, today);
+      // A ticket: the show on the left, a tear-off stub with the day counter on the right.
+      const ticket = (tag, attrs, kind, main, stub, cls = '') => `<${tag} class="now-item tk ${cls}" ${attrs} style="--k:${kind}">
+          <span class="tk-body"><span class="tk-main">${main}</span><span class="tk-stub" aria-hidden="true">${stub}</span></span></${tag}>`;
       if (live.length) {
-        box.innerHTML = `<h2 class="now-title"><span class="now-dot" aria-hidden="true"></span>Happening now</h2>` + live.map(e => {
-          const p = e.post;
-          return `<a class="now-item" href="/announcement.html?id=${encodeURIComponent(p.id)}" style="--k:${e.kind}">
-            <span class="now-when">${e.days > 1 ? `Day ${e.day} of ${e.days} · ${e.left ? `${plural(e.left, 'day')} left` : 'last day'}` : 'Today'}</span>
+        box.innerHTML = `<h2 class="now-title"><span class="now-dot" aria-hidden="true"></span>Happening now</h2><div class="now-row">` + live.map(e => {
+          const p = e.post, time = p.call_time ? p.call_time.slice(0, 5) : '';
+          const when = e.days > 1 ? `Day ${e.day} of ${e.days} · ${e.left ? `${plural(e.left, 'day')} left` : 'last day'}` : 'Today';
+          const main = `<span class="now-when">${when}</span>
             <strong>${escapeHtml(p.title)}</strong>
-            <span class="now-meta">${escapeHtml(rangeText(e.start, e.end))}${p.call_time ? ' · ' + escapeHtml(p.call_time.slice(0, 5)) + ' PHT' : ''}${p.venue ? ' · ' + escapeHtml(p.venue) : ''}</span>
-            ${e.days > 1 ? `<span class="now-bar" role="img" aria-label="${e.progress}% of the event has passed"><i style="width:${e.progress}%"></i></span>` : ''}
-          </a>`;
-        }).join('');
+            <span class="now-meta">${escapeHtml(rangeText(e.start, e.end))}${time ? ' · ' + escapeHtml(time) + ' PHT' : ''}${p.venue ? ' · ' + escapeHtml(p.venue) : ''}</span>`;
+          const stub = e.days > 1
+            ? `<small>Day</small><b>${e.day}</b><small>of ${e.days}</small><span class="tk-bar" role="img" aria-label="${e.progress}% of the event has passed"><i style="width:${e.progress}%"></i></span>`
+            : `<small>Today</small><b class="${time ? 'tk-time' : ''}">${time ? escapeHtml(time) : '★'}</b><small>${time ? 'PHT' : 'all day'}</small>`;
+          return ticket('a', `href="/announcement.html?id=${encodeURIComponent(p.id)}"`, e.kind, main, stub);
+        }).join('') + '</div>';
         return;
       }
       const n = nextUp(items, today);
-      box.innerHTML = `<h2 class="now-title idle">Nothing is happening today</h2>` + (n ? `<button type="button" class="now-item next" data-jump="${n.date}" style="--k:${n.kind}">
-          <span class="now-when">Next up · ${n.type === 'Deadline' ? 'Deadline' : 'Starts'} ${relativeDays(n.inDays)}</span>
-          <strong>${escapeHtml(n.post.title)}</strong>
-          <span class="now-meta">${escapeHtml(formatDate(n.date))} · Show on calendar</span>
-        </button>` : '<p class="now-meta">No upcoming activities yet.</p>');
+      box.innerHTML = `<h2 class="now-title idle">Nothing is happening today</h2>` + (n
+        ? ticket('button', `type="button" data-jump="${n.date}"`, n.kind,
+            `<span class="now-when">Next up · ${n.type === 'Deadline' ? 'Deadline' : 'Starts'} ${relativeDays(n.inDays)}</span>
+             <strong>${escapeHtml(n.post.title)}</strong>
+             <span class="now-meta">${escapeHtml(formatDate(n.date))} · Show on calendar</span>`,
+            n.inDays > 1 ? `<small>In</small><b>${n.inDays}</b><small>days</small>` : `<small>${n.inDays === 1 ? 'Opens' : 'Today'}</small><b>${n.inDays === 1 ? 'tmrw' : '★'}</b><small></small>`, 'next')
+        : '<p class="now-meta">No upcoming activities yet.</p>');
       box.querySelector('[data-jump]')?.addEventListener('click', e => {
         selected = parseDateValue(e.currentTarget.dataset.jump);
         cursor = new Date(selected.getFullYear(), selected.getMonth(), 1);
