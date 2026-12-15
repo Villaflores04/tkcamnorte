@@ -24,7 +24,7 @@
       <p>Activity dates and deadlines, in Philippine time.</p>
     </section>
     <section id="nowCard" class="now-card" aria-live="polite" aria-label="Happening now"></section>
-    <section class="card">
+    <section class="card planner">
       <div class="cal-nav">
         <button type="button" id="prevMonth"><span class="icon" data-icon="chevronLeft" aria-hidden="true"></span></button>
         <strong id="monthLabel"></strong>
@@ -103,20 +103,21 @@
     }
 
     // ---- Month grid with event bands ----
-    function renderMonth() {
+    // dir: 'next' | 'prev' flips the page when the month changes; anything else just redraws.
+    function renderMonth(dir) {
       const year = cursor.getFullYear(), month = cursor.getMonth();
-      document.getElementById('monthLabel').textContent = cursor.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
+      document.getElementById('monthLabel').innerHTML = `${escapeHtml(cursor.toLocaleDateString('en-PH', { month: 'long' }))} <small>${year}</small>`;
       const today = todayKey(), sel = ymd(selected);
       const liveIds = new Set(happeningNow(items, today).map(e => e.post.id));
       const liveDays = new Set();
       for (const a of items) if (liveIds.has(a.id)) { const s = spanOf(a); for (let n = dayNum(s.start); n <= dayNum(s.end); n++) liveDays.add(new Date(n * 86400000).toISOString().slice(0, 10)); }
       const weeks = monthLayout(items, year, month);
-      const dow = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+      const dow = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => `<div class="cal-dow${i === 0 || i === 6 ? ' wk' : ''}">${d}</div>`).join('');
       const rows = weeks.map(w => {
         const days = w.cells.map((date, ci) => {
           if (!date) return '<div class="cal-blank"></div>';
           const deadlines = items.filter(a => isDeadlineOn(a, date)).length, acts = items.filter(a => isActivityOn(a, date)).length;
-          const cls = ['cal-day', acts || deadlines ? 'has' : '', liveDays.has(date) ? 'in-live' : '', date === sel ? 'selected' : '', date === today ? 'today' : ''].filter(Boolean).join(' ');
+          const cls = ['cal-day', ci === 0 || ci === 6 ? 'wk' : '', acts || deadlines ? 'has' : '', liveDays.has(date) ? 'in-live' : '', date === sel ? 'selected' : '', date === today ? 'today' : ''].filter(Boolean).join(' ');
           const label = `${formatDate(date)}${date === today ? ', today' : ''}${acts ? `, ${plural(acts, 'activity')}`.replace('activitys', 'activities') : ''}${deadlines ? `, ${plural(deadlines, 'deadline')}` : ''}`;
           return `<button type="button" class="${cls}" aria-label="${label}" aria-pressed="${date === sel}" data-day="${date}"><span class="cal-num">${Number(date.slice(8))}</span>${deadlines ? '<i class="cal-dl" aria-hidden="true"></i>' : ''}${w.hidden[ci] ? `<i class="cal-more" aria-hidden="true">+${w.hidden[ci]}</i>` : ''}</button>`;
         }).join('');
@@ -125,6 +126,7 @@
       }).join('');
       const grid = document.getElementById('calGrid');
       grid.innerHTML = `<div class="cal-dows">${dow}</div>${rows}`;
+      if (dir) { grid.classList.remove('flip-next', 'flip-prev'); void grid.offsetWidth; grid.classList.add(`flip-${dir}`); grid.addEventListener('animationend', () => grid.classList.remove('flip-next', 'flip-prev'), { once: true }); }
       grid.querySelectorAll('[data-day]').forEach(btn => {
         btn.onclick = () => { selected = parseDateValue(btn.dataset.day); renderMonth(); renderDay(); };
       });
@@ -155,9 +157,9 @@
       }).join('');
     }
 
-    document.getElementById('prevMonth').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); selected = new Date(cursor); renderMonth(); renderDay(); };
-    document.getElementById('nextMonth').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1); selected = new Date(cursor); renderMonth(); renderDay(); };
-    document.getElementById('todayBtn').onclick = () => { selected = parseDateValue(todayKey()); cursor = new Date(selected.getFullYear(), selected.getMonth(), 1); renderMonth(); renderDay(); };
+    document.getElementById('prevMonth').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); selected = new Date(cursor); renderMonth('prev'); renderDay(); };
+    document.getElementById('nextMonth').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1); selected = new Date(cursor); renderMonth('next'); renderDay(); };
+    document.getElementById('todayBtn').onclick = () => { const was = cursor.getFullYear() * 12 + cursor.getMonth(); selected = parseDateValue(todayKey()); cursor = new Date(selected.getFullYear(), selected.getMonth(), 1); const now = cursor.getFullYear() * 12 + cursor.getMonth(); renderMonth(now > was ? 'next' : now < was ? 'prev' : undefined); renderDay(); };
     const render = () => { renderNow(); renderMonth(); renderDay(); };
 
     const cached = peekCommunityData();

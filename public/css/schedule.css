@@ -69,3 +69,35 @@ html.dark .now-when{filter:brightness(1.7)}
   .cal-band{padding:0 4px;font-size:.5625rem}
   .cal-nav strong{font-size:1.0625rem}
 }
+
+/* Planner page: a wall-planner sheet hung on binder rings, with a few sheets stacked underneath. */
+.planner{position:relative;margin-top:30px;margin-bottom:28px;padding-top:42px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gold-bright,#e6b422) 6%,var(--surface)),var(--surface) 140px);
+  box-shadow:var(--shadow),0 1px 0 var(--line),0 6px 0 -2px var(--surface),0 7px 0 -2px var(--line),0 12px 0 -4px var(--surface),0 13px 0 -4px var(--line)}
+.planner::before{content:"";position:absolute;left:18px;right:18px;top:-13px;height:30px;pointer-events:none;z-index:2;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='38' height='30'><rect x='13' y='1.5' width='12' height='24' rx='6' fill='none' stroke='%23c7ccd6' stroke-width='3'/><rect x='13' y='1.5' width='12' height='24' rx='6' fill='none' stroke='%23ffffff99' stroke-width='1' transform='translate(-.5 -.5)'/><circle cx='19' cy='21' r='4.5' fill='%2300000040'/></svg>") 0 0/38px 30px repeat-x;
+  filter:drop-shadow(0 2px 1px #0003)}
+html.dark .planner::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='38' height='30'><rect x='13' y='1.5' width='12' height='24' rx='6' fill='none' stroke='%238d97ab' stroke-width='3'/><circle cx='19' cy='21' r='4.5' fill='%23000000a0'/></svg>")}
+.cal-nav strong{font:600 2rem/1 var(--font-display);letter-spacing:-.01em}
+.cal-nav strong small{font:600 1rem var(--font-body);color:var(--gold,#b8860b);margin-left:4px;letter-spacing:.02em}
+html.dark .cal-nav strong small{color:var(--gold-bright,#e6b422)}
+.cal-dow.wk,.cal-num{font-variant-numeric:tabular-nums}
+.cal-dow.wk{color:#b3402f}html.dark .cal-dow.wk{color:#f08a7a}
+.cal-days .cal-day{border-color:var(--line);background:var(--surface-2)}
+.cal-days .cal-day.wk{background:color-mix(in srgb,#c1352a 5%,var(--surface-2))}
+.cal-days .cal-day.wk .cal-num{color:color-mix(in srgb,#b3402f 80%,var(--ink))}
+html.dark .cal-days .cal-day.wk .cal-num{color:#f3a99d}
+/* Today is a gold stamp on the number; the selected date is a filled square. They stay distinct when both apply. */
+.cal-day.today{border-color:var(--line);box-shadow:none}
+.cal-day.today .cal-num{display:inline-grid;place-items:center;min-width:28px;height:28px;margin:-3px 0 0 -4px;padding:0 4px;border-radius:14px;background:var(--gold-bright,#e6b422);color:#2b2418;font-weight:800;box-shadow:0 1px 3px #0004}
+.cal-day.selected{outline:3px solid color-mix(in srgb,var(--btn) 55%,transparent);outline-offset:1px}
+.cal-day.selected.wk .cal-num{color:inherit}
+.cal-day.selected.today .cal-num{box-shadow:0 0 0 2px #fff,0 1px 3px #0004}
+@media (prefers-reduced-motion:no-preference){
+  #calGrid{transform-origin:50% 0}
+  #calGrid.flip-next{animation:cal-next .36s cubic-bezier(.2,.7,.25,1)}
+  #calGrid.flip-prev{animation:cal-prev .36s cubic-bezier(.2,.7,.25,1);transform-origin:50% 100%}
+}
+@keyframes cal-next{from{transform:perspective(900px) rotateX(-62deg) translateY(-8px);opacity:.15}to{transform:none;opacity:1}}
+@keyframes cal-prev{from{transform:perspective(900px) rotateX(62deg) translateY(8px);opacity:.15}to{transform:none;opacity:1}}
+@media (max-width:640px){.planner{margin-top:26px;padding-top:38px}.planner::before{left:10px;right:10px}.cal-nav strong{font-size:1.5rem}}
