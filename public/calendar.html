@@ -33,6 +33,7 @@
       </div>
       <div class="cal-grid" id="calGrid"></div>
     </section>
+    <button type="button" id="peek" class="day-peek" hidden></button>
     <section>
       <h2 id="dayTitle" style="margin:16px 0 10px">Mga event</h2>
       <div id="dayList"></div>
@@ -128,7 +129,7 @@
       grid.innerHTML = `<div class="cal-dows">${dow}</div>${rows}`;
       if (dir) { grid.classList.remove('flip-next', 'flip-prev'); void grid.offsetWidth; grid.classList.add(`flip-${dir}`); grid.addEventListener('animationend', () => grid.classList.remove('flip-next', 'flip-prev'), { once: true }); }
       grid.querySelectorAll('[data-day]').forEach(btn => {
-        btn.onclick = () => { selected = parseDateValue(btn.dataset.day); renderMonth(); renderDay(); };
+        btn.onclick = () => { selected = parseDateValue(btn.dataset.day); renderMonth(); renderDay(); showPeek(); };
       });
     }
 
@@ -157,8 +158,22 @@
       }).join('');
     }
 
-    document.getElementById('prevMonth').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); selected = new Date(cursor); renderMonth('prev'); renderDay(); };
-    document.getElementById('nextMonth').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1); selected = new Date(cursor); renderMonth('next'); renderDay(); };
+    function shiftMonth(delta) { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1); selected = new Date(cursor); renderMonth(delta < 0 ? 'prev' : 'next'); renderDay(); }
+    document.getElementById('prevMonth').onclick = () => shiftMonth(-1);
+    document.getElementById('nextMonth').onclick = () => shiftMonth(1);
+    // Swipe the calendar sideways to change month; mostly-vertical drags keep scrolling the page.
+    { const g = document.getElementById('calGrid'); let x0 = 0, y0 = 0, t0 = 0;
+      g.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
+      g.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2 && Date.now() - t0 < 700) shiftMonth(dx < 0 ? 1 : -1); }, { passive: true }); }
+    // Small card that confirms what a tapped date holds, with a jump to the full list.
+    let peekTimer;
+    function showPeek() {
+      const key = ymd(selected), hits = items.filter(a => onDay(a, key)), el = document.getElementById('peek');
+      el.innerHTML = `<strong>${escapeHtml(formatDate(selected))}</strong><span>${hits.length ? escapeHtml(hits[0].title) + (hits.length > 1 ? ` + ${hits.length - 1} more` : '') : 'Nothing planned'}</span>`;
+      el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+      clearTimeout(peekTimer); peekTimer = setTimeout(() => { el.hidden = true; }, 4500);
+    }
+    document.getElementById('peek').onclick = e => { e.currentTarget.hidden = true; document.getElementById('dayTitle').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
     document.getElementById('todayBtn').onclick = () => { const was = cursor.getFullYear() * 12 + cursor.getMonth(); selected = parseDateValue(todayKey()); cursor = new Date(selected.getFullYear(), selected.getMonth(), 1); const now = cursor.getFullYear() * 12 + cursor.getMonth(); renderMonth(now > was ? 'next' : now < was ? 'prev' : undefined); renderDay(); };
     const render = () => { renderNow(); renderMonth(); renderDay(); };
 
