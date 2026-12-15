@@ -113,3 +113,19 @@ html.dark .cal-days .cal-day.wk .cal-num{color:#f3a99d}
 .day-peek span{font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){.day-peek.show{animation:peek-in .2s ease-out}}
 @keyframes peek-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* Step 4: day list */
+.day-card{display:grid!important;grid-template-columns:58px 1fr;gap:12px;align-items:start}
+.day-rail{display:flex;flex-direction:column;align-items:center;padding-right:10px;border-right:2px dotted var(--line,#8884);min-height:44px;color:var(--muted)}
+.day-rail b{font:700 1.0625rem/1.1 var(--font-display);color:var(--ink)}
+.day-rail small{font-size:.6875rem}
+.day-main h3{margin:8px 0 2px}
+.day-card.past{opacity:.62}
+.day-card.overdue{border-left-color:var(--tape-red)!important}
+.dl-chip.late{background:var(--tape-red);color:#fff}
+.day-empty .btn{white-space:normal}
+.cal-legend{margin:14px 2px 0;color:var(--muted);font-size:.8125rem}
+.cal-legend summary{cursor:pointer;padding:6px 0}
+.cal-legend ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 14px;padding:6px 0;margin:0}
+.cal-legend li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--tape-cream)}
+.cal-legend li[style*="red"]::before{background:var(--tape-red)}.cal-legend li[style*="blue"]::before{background:var(--tape-blue)}.cal-legend li[style*="yellow"]::before{background:var(--tape-yellow)}.cal-legend li[style*="green"]::before{background:var(--tape-green)}
