@@ -765,3 +765,77 @@ html.dark ::-webkit-scrollbar-thumb:hover{background:#3a3d46}
 
 /* Theme switch fade (added briefly by toggleTheme; not used with reduced motion) */
 html.theme-fade *,html.theme-fade *::before,html.theme-fade *::after{transition:background-color .3s ease,color .3s ease,border-color .3s ease,box-shadow .3s ease!important}
+
+/* ======================= Home: program-booklet polish (light and dark) ======================= */
+/* Hero: stage light from above and soft curtain folds */
+.feature-stage{background:radial-gradient(70% 110% at 88% -20%,#ffffff33,transparent 62%),repeating-linear-gradient(100deg,#0000 0 26px,#ffffff09 26px 28px),linear-gradient(120deg,var(--hero-from),var(--hero-to))}
+html.dark .feature-stage{background:radial-gradient(60% 100% at 88% -25%,#f2c75c33,transparent 62%),radial-gradient(700px 360px at 0% 110%,#2f6ee655,transparent 70%),repeating-linear-gradient(100deg,#0000 0 26px,#ffffff07 26px 28px),linear-gradient(135deg,#0a2559,#123a82 60%,#1a4b99);box-shadow:inset 0 1px 0 #f2c75c66,0 0 0 1px #f2c75c24,0 24px 64px #000b}
+.feature-stage.no-ticket::after{content:"";position:absolute;right:-60px;top:-60px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#f2c75c33,transparent 68%);z-index:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.feature-stage{animation:hero-in .6s ease-out both}@keyframes hero-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+/* Date ticket: a real ticket with notches at the perforation */
+.ticket{--ny:190px;--nx:112px;background:none;border:0;box-shadow:none;overflow:visible;border-radius:0;filter:drop-shadow(0 16px 22px #05163a66)}
+.ticket-paper{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff1cf);color:#1b2a44;box-shadow:inset 0 0 0 1px #e8cf86,inset 0 0 0 5px #fffaf0,inset 0 0 0 6px #e8cf8680;
+  -webkit-mask:radial-gradient(circle 9px at 0 var(--ny),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% var(--ny),#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 9px at 0 var(--ny),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% var(--ny),#0000 97%,#000) right/51% 100% no-repeat}
+.ticket-date{height:var(--ny);box-sizing:border-box;justify-content:center;padding:14px 16px;border-bottom:2px dotted #d9bd6e}
+.ticket-count{margin-top:8px;padding:3px 11px;border-radius:99px;background:#10213d;color:#f6dc8e;font:700 .75rem/1.5 var(--font-body)}
+html.dark .ticket{background:none;border:0;box-shadow:none;filter:drop-shadow(0 0 14px #f2c75c40) drop-shadow(0 14px 18px #000)}
+html.dark .ticket-paper{background:radial-gradient(120% 90% at 50% 0,#f2c75c1c,transparent 60%),#0a0a0c;color:#e9f1ff;box-shadow:inset 0 0 0 1px #f2c75c88,inset 0 0 0 5px #0a0a0c,inset 0 0 0 6px #f2c75c33}
+html.dark .ticket-date{border-bottom-color:#f2c75c77}
+html.dark .ticket-count{background:#f2c75c1f;color:var(--gold-bright);box-shadow:inset 0 0 0 1px #f2c75c66}
+@media(max-width:760px){
+  .ticket{--nx:112px}
+  .ticket-paper{-webkit-mask:radial-gradient(circle 9px at var(--nx) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at var(--nx) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 9px at var(--nx) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at var(--nx) 100%,#0000 97%,#000) bottom/100% 51% no-repeat}
+  .ticket-paper{flex-direction:row}
+  .ticket-date{height:auto;min-height:118px;border-bottom:0;border-right:2px dotted #d9bd6e}
+  html.dark .ticket-date{border-right-color:#f2c75c77}
+  .ticket-count{font-size:.6875rem;padding:2px 8px}
+}
+@media(max-width:380px){.ticket{--nx:96px}}
+
+/* Greeting status line */
+.welcome-status{color:var(--muted);margin-top:6px;font-size:.9375rem}
+.welcome-status:empty{display:none}
+
+/* Stat tiles: each has its own accent; zero reads as "all clear" */
+.quick-stat{border-top:3px solid var(--line)}
+.quick-stat.stat-blue{border-top-color:var(--btn)}.quick-stat.stat-gold{border-top-color:var(--gold)}.quick-stat.stat-green{border-top-color:var(--ok)}
+.stat-blue .stat-glyph{background:var(--soft);color:var(--blue)}
+.stat-green .stat-glyph{background:var(--ok-soft);color:var(--ok)}
+.quick-stat.is-zero strong{opacity:.5}
+.quick-stat.is-zero small::before{content:"✓ ";color:var(--ok);font-weight:800}
+html.dark .stat-glyph{box-shadow:0 0 18px color-mix(in srgb,currentColor 22%,transparent),inset 0 0 0 1px #ffffff0d}
+html.dark .quick-stat.stat-blue{border-top-color:#5b8def}html.dark .quick-stat.stat-green{border-top-color:#5fd68a}
+html.dark .stat-green .stat-glyph{background:#0d2417;color:#5fd68a}
+html.dark .stat-blue .stat-glyph{background:#0f1830;color:#8fb4ff}
+@media (prefers-reduced-motion:no-preference){.quick-stat.stat-gold:not(.is-zero) .stat-glyph{animation:stat-pulse 2.6s ease-in-out infinite}@keyframes stat-pulse{50%{box-shadow:0 0 0 6px #f2c75c22}}}
+
+/* Announcement cards on the home feed: title first, state at a glance */
+.hub-grid .announcement{padding:22px 24px;border-left:4px solid transparent}
+.hub-grid .announcement .tag-row{gap:6px;margin-bottom:10px}
+.hub-grid .announcement .badge{font-size:.6875rem;padding:3px 9px}
+.hub-grid .announcement-title{font-size:clamp(1.3rem,1.1rem + .7vw,1.6rem)}
+.hub-grid .announcement .summary{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
+.hub-grid .announcement.is-unread{border-left-color:var(--btn)}
+.hub-grid .announcement.pinned{border-left-color:var(--gold)}
+.hub-grid .announcement.needs-reply{border-left-color:var(--gold);background-image:linear-gradient(90deg,var(--gold-soft),transparent 40%)}
+html.dark .hub-grid .announcement.is-unread{box-shadow:inset 0 1px 0 #ffffff14,-8px 0 22px -10px #5b8def99,0 12px 30px #000}
+html.dark .hub-grid .announcement.needs-reply,html.dark .hub-grid .announcement.pinned{box-shadow:inset 0 1px 0 #ffffff14,-8px 0 22px -10px #f2c75c99,0 12px 30px #000}
+.hub-grid .card-foot{padding-top:14px;gap:12px}
+.hub-grid .card-foot .see-all,.hub-grid .card-foot .btn{min-height:44px}
+.quick-stat:focus-visible,.hub-grid .announcement a:focus-visible,.agenda-item:focus-visible{outline:2px solid var(--focus,var(--gold-bright));outline-offset:3px;border-radius:10px}
+
+/* Section headers: a short gold rule */
+.section-head h2{position:relative;padding-bottom:9px}
+.section-head h2::after{content:"";position:absolute;left:0;bottom:0;width:38px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--gold-bright,#e6b422),transparent)}
+
+/* "On the horizon": mini ticket stubs */
+.agenda-date{width:52px;min-width:52px;padding:7px 3px;background:linear-gradient(180deg,#fff5d8,#fdeab5);color:#7a5a0e;box-shadow:inset 0 0 0 1px #e8cf86;
+  -webkit-mask:radial-gradient(circle 5px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 5px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
+html.dark .agenda-date{background:linear-gradient(180deg,#201a09,#120f06);color:var(--gold-bright);box-shadow:inset 0 0 0 1px #f2c75c55}
+.agenda-item{align-items:center}
+.quick-stats>*{min-width:0}
+@media(max-width:360px){.quick-stat{padding:14px 12px}.quick-stats{gap:10px}}
+.hub-grid .announcement-title{display:inline-block;padding:6px 0}
