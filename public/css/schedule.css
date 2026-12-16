@@ -180,3 +180,23 @@ html.dark .now-item.next .tk-body{background:linear-gradient(90deg,var(--c) 0 4p
   html.dark .now-item.live .tk-body{animation:tk-glow 3.2s ease-in-out infinite}
   @keyframes tk-glow{50%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 80%,#fff2),inset 0 0 26px color-mix(in srgb,var(--c) 14%,transparent)}}
 }
+
+/* ---------- Dark mode planner: black sheet on brass rings, gold for today and selected ---------- */
+html.dark .planner{background:linear-gradient(180deg,#f2c75c12,#0a0a0c 150px);border:1px solid #1e2026;
+  box-shadow:inset 0 1px 0 #f2c75c55,0 14px 36px #000,0 6px 0 -2px #070708,0 7px 0 -2px #1e2026,0 12px 0 -4px #050506,0 13px 0 -4px #17181d}
+html.dark .planner::before{top:-11px;height:24px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='24'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%23f6dc8e'/><stop offset='.5' stop-color='%23c79b34'/><stop offset='1' stop-color='%238a6a1c'/></linearGradient></defs><rect x='9' y='1.5' width='10' height='19' rx='5' fill='none' stroke='url(%23g)' stroke-width='2.6'/><circle cx='14' cy='17' r='3.6' fill='%23000000b0'/></svg>") 0 0/28px 24px repeat-x;background-repeat:space no-repeat;filter:drop-shadow(0 2px 2px #000)}
+html.dark .cal-days .cal-day{background:#0d0d10;border-color:#1c1e24}
+html.dark .cal-days .cal-day:hover{border-color:#f2c75c66}
+html.dark .cal-days .cal-day.wk{background:#101218}
+html.dark .cal-dow.wk{color:#8ea6dc}
+html.dark .cal-days .cal-day.wk .cal-num{color:#a9bbe6}
+html.dark .cal-days .cal-day.in-live{background:color-mix(in srgb,var(--neon-blue) 9%,#0d0d10);border-color:color-mix(in srgb,var(--neon-blue) 32%,transparent)}
+html.dark .cal-days .cal-day.today{border-color:#f2c75c99;box-shadow:inset 0 0 14px #f2c75c1f}
+html.dark .cal-days .cal-day.selected,html.dark .cal-days .cal-day.selected.in-live{background:linear-gradient(180deg,#2a2208,#14110a);border-color:var(--gold-bright);outline:none;box-shadow:0 0 0 1px var(--gold-bright),0 0 18px #f2c75c40}
+html.dark .cal-days .cal-day.selected .cal-num{color:#fff}
+html.dark .cal-days .cal-day.selected .cal-num,html.dark .cal-days .cal-day.today .cal-num{text-shadow:none}
+html.dark .cal-day.today .cal-num{color:#1b1608}
+html.dark .cal-dl{background:#ff6f61;box-shadow:0 0 8px #ff6f61}
+html.dark .cal-day.selected .cal-dl{background:var(--gold-bright);box-shadow:0 0 8px var(--gold-bright)}
+html.dark .cal-nav .cal-today,html.dark .cal-nav>button:not(.cal-today){background:#0d0d10;border-color:#2a2c33}
+html.dark .cal-nav .cal-today:hover,html.dark .cal-nav>button:hover{border-color:var(--gold-bright)}
