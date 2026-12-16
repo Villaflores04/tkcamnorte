@@ -161,3 +161,22 @@ html.sc-full .cal-days .cal-day,html.sc-full .cal-blank{min-height:max(78px,calc
   .cal-more{right:12px;top:5px}
   .sc-head p{font-size:.875rem}
 }
+
+/* ---------- Dark mode tickets: a lit marquee ticket, not a dimmed light one ---------- */
+html.dark{--neon-red:#ff6f61;--neon-blue:#6ea2ff;--neon-yellow:#f2c75c;--neon-green:#5fd68a;--neon-cream:#bdc3dc}
+html.dark .now-item{--c:var(--neon-cream)}
+html.dark .now-item[style*="--k:red"]{--c:var(--neon-red)}html.dark .now-item[style*="--k:blue"]{--c:var(--neon-blue)}html.dark .now-item[style*="--k:yellow"]{--c:var(--neon-yellow)}html.dark .now-item[style*="--k:green"]{--c:var(--neon-green)}html.dark .now-item[style*="--k:cream"]{--c:var(--neon-cream)}
+html.dark .now-item{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--c) 28%,transparent)) drop-shadow(0 8px 12px #000)}
+html.dark .now-item:hover{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 45%,transparent)) drop-shadow(0 10px 14px #000)}
+html.dark .tk-body{background:linear-gradient(90deg,var(--c) 0 4px,transparent 4px),radial-gradient(130% 150% at 0 0,color-mix(in srgb,var(--c) 17%,transparent),transparent 62%),linear-gradient(180deg,#ffffff0d,#0000 40%),#0a0a0c;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 42%,#ffffff12)}
+html.dark .tk-stub{filter:none;border-left:2px dotted color-mix(in srgb,var(--c) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,transparent),color-mix(in srgb,var(--c) 6%,transparent));text-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+html.dark .tk-bar{background:#ffffff1a}
+html.dark .tk-bar i{box-shadow:0 0 8px var(--c)}
+html.dark .now-when{filter:none;color:var(--c)}
+html.dark .tk-main strong{color:#fff}
+html.dark .now-meta{color:#b4b7c1}
+html.dark .now-item.next .tk-body{background:linear-gradient(90deg,var(--c) 0 4px,transparent 4px),repeating-linear-gradient(135deg,#0000 0 10px,color-mix(in srgb,var(--c) 6%,transparent) 10px 11px),radial-gradient(130% 150% at 0 0,color-mix(in srgb,var(--c) 12%,transparent),transparent 62%),#0a0a0c}
+@media (prefers-reduced-motion:no-preference){
+  html.dark .now-item.live .tk-body{animation:tk-glow 3.2s ease-in-out infinite}
+  @keyframes tk-glow{50%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 80%,#fff2),inset 0 0 26px color-mix(in srgb,var(--c) 14%,transparent)}}
+}

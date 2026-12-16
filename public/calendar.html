@@ -84,7 +84,7 @@
           const stub = e.days > 1
             ? `<small>Day</small><b>${e.day}</b><small>of ${e.days}</small><span class="tk-bar" role="img" aria-label="${e.progress}% of the event has passed"><i style="width:${e.progress}%"></i></span>`
             : `<small>Today</small><b class="${time ? 'tk-time' : ''}">${time ? escapeHtml(time) : '★'}</b><small>${time ? 'PHT' : 'all day'}</small>`;
-          return ticket('a', `href="/announcement.html?id=${encodeURIComponent(p.id)}"`, e.kind, main, stub);
+          return ticket('a', `href="/announcement.html?id=${encodeURIComponent(p.id)}"`, e.kind, main, stub, 'live');
         }).join('') + '</div>';
         return;
       }
@@ -94,7 +94,7 @@
             `<span class="now-when">Next up · ${n.type === 'Deadline' ? 'Deadline' : 'Starts'} ${relativeDays(n.inDays)}</span>
              <strong>${escapeHtml(n.post.title)}</strong>
              <span class="now-meta">${escapeHtml(formatDate(n.date))} · Show on calendar</span>`,
-            n.inDays > 1 ? `<small>In</small><b>${n.inDays}</b><small>days</small>` : `<small>${n.inDays === 1 ? 'Opens' : 'Today'}</small><b>${n.inDays === 1 ? 'tmrw' : '★'}</b><small></small>`, 'next')
+            n.inDays > 0 ? `<small>In</small><b>${n.inDays}</b><small>${n.inDays === 1 ? 'day' : 'days'}</small>` : `<small>Today</small><b>★</b><small></small>`, 'next')
         : '<p class="now-meta">No upcoming activities yet.</p>');
       box.querySelector('[data-jump]')?.addEventListener('click', e => {
         selected = parseDateValue(e.currentTarget.dataset.jump);
