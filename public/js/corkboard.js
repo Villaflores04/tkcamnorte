@@ -136,7 +136,7 @@ function sizeStage() {
   const nav = document.querySelector('.mobile-bottom-nav');
   const reserve = (nav && getComputedStyle(nav).display !== 'none' ? nav.offsetHeight : 0) + 16;
   const top = vp.getBoundingClientRect().top + scrollY;
-  vp.style.height = `${Math.max(360, Math.round(innerHeight - top - reserve))}px`;
+  vp.style.height = `${Math.max(280, Math.round(innerHeight - top - reserve))}px`;
 }
 function setFull(on) {
   if (on === isFull()) return;

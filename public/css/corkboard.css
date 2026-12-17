@@ -271,5 +271,4 @@ html.dark .cb-note{box-shadow:0 10px 22px #000c}
   .cb-zoom #zoomLabel{font-size:.6875rem}
   .cb-dates span{flex-wrap:wrap}
   .cb-dates small{flex-basis:100%;padding-left:24px;margin-top:-2px}
-  html:not(.cb-full) .cb-viewport{height:clamp(300px,calc(100dvh - 322px),900px)}
 }
