@@ -14,6 +14,36 @@ document.querySelectorAll('[data-password]').forEach(button => {
     button.setAttribute('aria-label', `${show ? 'Hide' : 'Show'} ${input.id === 'confirmPassword' ? 'confirm password' : 'password'}`);
   };
 });
+// Caps Lock warning under every password field.
+document.querySelectorAll('[data-password]').forEach(button => {
+  const input = document.getElementById(button.dataset.password), wrap = input.closest('.field');
+  const warn = document.createElement('small');
+  warn.className = 'caps-warn'; warn.hidden = true; warn.textContent = 'Caps Lock is on';
+  wrap.appendChild(warn);
+  const check = e => { warn.hidden = !(e.getModifierState && e.getModifierState('CapsLock')); };
+  input.addEventListener('keydown', check); input.addEventListener('keyup', check); input.addEventListener('blur', () => { warn.hidden = true; });
+});
+// Registration: password strength and match feedback (the server still enforces the rules).
+if (register) {
+  const pw = document.getElementById('password'), confirm = document.getElementById('confirmPassword');
+  const meter = document.getElementById('pwMeter'), meterText = document.getElementById('pwMeterText'), matchHint = document.getElementById('matchHint');
+  const labels = ['Use at least 8 characters.', 'Weak: add more characters.', 'Okay: add numbers or capitals.', 'Good', 'Strong'];
+  const updateMeter = () => {
+    const v = pw.value;
+    let level = 0;
+    if (v.length >= 8) level = 1 + (v.length >= 12) + (/[a-z]/.test(v) && /[A-Z]/.test(v)) + (/\d/.test(v) || /[^A-Za-z0-9]/.test(v));
+    level = Math.min(level, 4);
+    meter.dataset.level = String(v ? Math.max(level, 1) : 0);
+    meterText.textContent = v ? (v.length < 8 ? 'Too short: 8 characters minimum.' : labels[level]) : labels[0];
+  };
+  const updateMatch = () => {
+    if (!confirm.value) { matchHint.textContent = ''; matchHint.className = 'match-hint'; return; }
+    const ok = confirm.value === pw.value;
+    matchHint.textContent = ok ? '✓ Passwords match' : 'Passwords do not match yet';
+    matchHint.className = 'match-hint ' + (ok ? 'ok' : 'warn');
+  };
+  pw.addEventListener('input', () => { updateMeter(); updateMatch(); }); confirm.addEventListener('input', updateMatch);
+}
 let submitting = false;
 document.getElementById('authForm').onsubmit = async e => {
   e.preventDefault();
