@@ -272,3 +272,17 @@ html.dark .cb-note{box-shadow:0 10px 22px #000c}
   .cb-dates span{flex-wrap:wrap}
   .cb-dates small{flex-basis:100%;padding-left:24px;margin-top:-2px}
 }
+
+/* Full screen bar: same order as the normal page (Board/List, then the full-screen button), always inside the screen */
+html.cb-full .cb-head-actions{justify-content:space-between;gap:8px;min-width:0}
+html.cb-full .cb-head-actions .cb-fs{order:0;flex:none}
+html.cb-full .cb-head>div:first-child{display:none}
+html.cb-full .cb-head{margin-bottom:6px}
+html.cb-full .cb-page{padding-top:calc(10px + env(safe-area-inset-top))}
+html.cb-full .cb-filterbar{display:block;min-width:0}
+html.cb-full .cb-chips{padding:2px 0 4px}
+@media (max-width:640px){
+  html.cb-full .cb-fs #cbFullLabel{display:inline;font-size:.8125rem}
+  html.cb-full .cb-seg button{min-height:38px}
+  html.cb-full .cb-fs{min-height:38px;padding:0 12px;gap:6px}
+}
