@@ -141,7 +141,7 @@ function sizeStage() {
 function setFull(on) {
   if (on === isFull()) return;
   root.classList.toggle('cb-full', on);
-  $('cbFull').setAttribute('aria-pressed', String(on)); $('cbFullLabel').textContent = on ? 'Exit full screen' : 'Full screen';
+  $('cbFull').setAttribute('aria-pressed', String(on)); $('cbFullLabel').textContent = on ? (matchMedia('(max-width:640px)').matches ? 'Exit' : 'Exit full screen') : 'Full screen';
   // Real full screen where the browser allows it (desktop, Android). iPhone Safari does not, so the page fills the window instead.
   try {
     if (on && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
