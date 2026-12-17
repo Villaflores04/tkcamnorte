@@ -222,3 +222,33 @@ html.dark .day-peek{background:#0a0a0c;box-shadow:0 0 0 1px #f2c75c55,0 0 22px #
 .day-card h3,.day-card .meta{color:inherit}
 .day-card{color:var(--ink)}
 html.dark .day-card .meta{color:#b4b7c1}
+
+/* ---------- Phone: a compact calendar that fits the screen ---------- */
+@media (max-width:640px){
+  .sc-head>div>p{display:none}
+  .sc-head{margin-bottom:8px}
+  .sc-head h1{font-size:1.5rem;margin:0}
+  .sc-fs{min-height:40px;padding:0 10px}
+  .now-card{margin-bottom:10px;gap:6px}
+  .now-title.idle{font-size:1rem;margin:0}
+  .now-card .now-meta{margin:0;font-size:.875rem}
+  .planner{padding:12px 10px 10px;margin-top:14px}
+  .planner::before{top:-9px;height:20px}
+  .cal-nav{margin-bottom:6px}
+  .cal-nav>button:not(.cal-today){width:36px;min-height:36px;height:36px}
+  .cal-nav .cal-today{min-height:36px;height:36px;padding:0 10px}
+  .cal-nav strong{font-size:1.1875rem;line-height:1.1;white-space:nowrap}
+  .cal-nav strong small{display:inline;margin:0 0 0 6px;font-size:.875rem}
+  .cal-dows{margin-bottom:2px}
+  .cal-dow{font-size:.6875rem;padding:2px 0}
+  .cal-week{margin-top:3px}
+  .cal-days,.cal-dows{gap:3px}
+  .cal-days .cal-day,.cal-blank{min-height:clamp(46px,calc((100dvh - 470px) / 6),62px);padding:3px 4px;border-radius:9px}
+  .cal-num{font-size:.8125rem}
+  .cal-day.today .cal-num{width:22px;height:22px;font-size:.75rem}
+  .cal-bands{bottom:3px;grid-auto-rows:11px;row-gap:2px;column-gap:3px;padding:0 2px}
+  .cal-band{font-size:.5rem;padding:0 3px;border-radius:5px}
+  .cal-band em::before{margin-right:1px}
+  .cal-more{top:3px;right:10px;font-size:.5625rem}
+  .cal-dl{top:4px;right:3px;width:6px;height:6px}
+}

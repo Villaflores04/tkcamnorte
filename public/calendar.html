@@ -113,7 +113,7 @@
       const liveIds = new Set(happeningNow(items, today).map(e => e.post.id));
       const liveDays = new Set();
       for (const a of items) if (liveIds.has(a.id)) { const s = spanOf(a); for (let n = dayNum(s.start); n <= dayNum(s.end); n++) liveDays.add(new Date(n * 86400000).toISOString().slice(0, 10)); }
-      const weeks = monthLayout(items, year, month);
+      const weeks = monthLayout(items, year, month, window.matchMedia?.('(max-width:640px)').matches ? 2 : 3);
       const dow = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => `<div class="cal-dow${i === 0 || i === 6 ? ' wk' : ''}">${d}</div>`).join('');
       const rows = weeks.map(w => {
         const days = w.cells.map((date, ci) => {
@@ -181,6 +181,7 @@
     document.getElementById('scFull').onclick = () => setFull(!isFull());
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) setFull(false); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && isFull()) setFull(false); });
+    window.matchMedia?.('(max-width:640px)').addEventListener?.('change', () => renderMonth());
     function shiftMonth(delta) { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1); selected = new Date(cursor); renderMonth(delta < 0 ? 'prev' : 'next'); renderDay(); }
     document.getElementById('prevMonth').onclick = () => shiftMonth(-1);
     document.getElementById('nextMonth').onclick = () => shiftMonth(1);
