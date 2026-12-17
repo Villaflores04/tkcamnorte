@@ -78,3 +78,71 @@ html.dark .auth-v2 .auth-intro{background:radial-gradient(520px 300px at 85% 0%,
  .auth-field-grid{grid-template-columns:1fr;gap:0}.auth-field-grid .field{margin:12px 0}
  .auth-v2 .access-layout{min-height:calc(100dvh - 75px);align-items:flex-start;padding:30px 16px 50px}.access-card{padding:25px 23px;border-radius:19px}.access-card .auth-heading h1{font-size:26px}
 }
+
+/* ======================= Entrance polish (light and dark) ======================= */
+/* Readable small text */
+.auth-help{font-size:12.5px}
+.auth-switch{font-size:13px}.auth-switch a{font-size:13px}
+.auth-trust{font-size:11.5px}
+.field-hint,.password-hint,.match-hint,.caps-warn{font-size:12px}
+.auth-access-footer{font-size:11.5px}.secret-code-link{font-size:12px}
+.auth-v2 .field label{font-size:13px}
+.auth-v2 .auth-heading p{font-size:14px}
+.auth-v2 .auth-pill{font-size:12.5px;display:inline-flex;align-items:center;gap:7px}
+.auth-v2 .auth-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold-bright,#e6b422);box-shadow:0 0 0 3px #f2c75c33}
+
+/* Intro panel: stage light and curtain folds */
+.auth-v2 .auth-intro::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(100deg,#0000 0 30px,#ffffff0a 30px 32px)}
+html:not(.dark) .auth-v2 .auth-intro{background:radial-gradient(70% 55% at 85% -5%,#ffffff40,transparent 70%),linear-gradient(145deg,#1560d8,#2f86f5 70%,#62aaff)}
+html.dark .auth-v2 .auth-intro{background:radial-gradient(60% 50% at 82% -8%,#f2c75c3d,transparent 68%),radial-gradient(70% 55% at 0% 105%,#2f6ee64d,transparent 70%),linear-gradient(150deg,#08122a,#0a0e18 60%,#050507)}
+html.dark .auth-v2 .auth-layout{border-color:#f2c75c30;box-shadow:0 0 0 1px #ffffff08,0 30px 80px #000,0 0 60px #f2c75c0d}
+.auth-v2 .auth-layout{box-shadow:0 24px 70px #1560d826}
+html.dark .auth-v2 .auth-form-area{background:radial-gradient(60% 40% at 50% 0,#f2c75c0f,transparent 70%),#050506}
+
+/* Form card: gold hairline on top, softer focus */
+.auth-v2 .auth-card{position:relative}
+@media(min-width:761px){.auth-v2 .auth-card::before{content:"";position:absolute;left:0;top:-14px;width:54px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--gold-bright,#e6b422),transparent)}}
+.auth-v2 input{transition:border-color .15s,box-shadow .15s}
+.auth-v2 input:focus{border-color:var(--btn);box-shadow:0 0 0 4px color-mix(in srgb,var(--btn) 22%,transparent);outline:none}
+html.dark .auth-v2 input:focus{border-color:var(--gold-bright);box-shadow:0 0 0 4px #f2c75c26}
+.auth-v2 .input-shell .input-icon{transition:color .15s}
+.auth-v2 .input-shell:focus-within .input-icon{color:var(--btn)}
+html.dark .auth-v2 .input-shell:focus-within .input-icon{color:var(--gold-bright)}
+.auth-v2 .auth-submit{background:linear-gradient(180deg,#2f7bf2,#1560d8);box-shadow:inset 0 1px 0 #ffffff40,0 8px 22px #1560d84d;transition:transform .12s,box-shadow .15s}
+.auth-v2 .auth-submit:hover{box-shadow:inset 0 1px 0 #ffffff55,0 10px 28px #1560d866}
+.auth-v2 .auth-submit:active{transform:translateY(1px)}
+html.dark .auth-v2 .auth-submit{background:linear-gradient(180deg,#3b82f6,#1d56c8);box-shadow:inset 0 1px 0 #ffffff50,0 8px 26px #2f6ee655}
+.auth-v2 .invite-field{background:linear-gradient(180deg,var(--soft),transparent);border-style:dashed}
+html.dark .auth-v2 .invite-field{background:#08080a;border-color:#f2c75c55}
+
+/* Registration feedback */
+.pw-meter{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.pw-bars{display:flex;gap:4px;flex:none}
+.pw-bars i{width:30px;height:5px;border-radius:3px;background:var(--line-strong,#c7d2e5)}
+.pw-meter small{font-size:12px;color:var(--muted)}
+.pw-meter[data-level="1"] .pw-bars i:nth-child(-n+1){background:#e5484d}
+.pw-meter[data-level="2"] .pw-bars i:nth-child(-n+2){background:#f0a020}
+.pw-meter[data-level="3"] .pw-bars i:nth-child(-n+3){background:#7bc043}
+.pw-meter[data-level="4"] .pw-bars i{background:#2fb86a}
+.match-hint{display:block;min-height:0;margin:2px 0 4px;color:var(--muted)}
+.match-hint:empty{display:none}
+.match-hint.ok{color:var(--ok);font-weight:700}.match-hint.warn{color:#c2761a}
+html.dark .match-hint.warn{color:#f0b35a}
+.caps-warn{display:block;margin-top:6px;color:#c2761a;font-weight:700}
+.caps-warn[hidden]{display:none}
+html.dark .caps-warn{color:#f0b35a}
+
+/* Mobile: roomier card, glow in dark */
+@media(max-width:760px){
+  .auth-v2 .auth-pill{font-size:11px}
+  .auth-v2 .auth-heading h1{font-size:28px}
+  .auth-v2 .auth-heading p{font-size:13px}
+  .auth-v2 .field label{font-size:12.5px}
+  .auth-switch{font-size:12.5px}.auth-switch a{font-size:12.5px}
+  .auth-trust{font-size:11px}
+  .auth-access-footer{font-size:11px}.secret-code-link{font-size:11.5px}
+  .auth-v2 .auth-card{box-shadow:0 14px 34px #1560d81f}
+  html.dark .auth-v2 .auth-card{box-shadow:0 0 0 1px #f2c75c22,0 14px 40px #000;background:linear-gradient(180deg,#0f0f12,#08080a)}
+  .pw-bars i{width:24px}
+}
+@media (prefers-reduced-motion:reduce){.auth-v2 input,.auth-v2 .auth-submit{transition:none}}
