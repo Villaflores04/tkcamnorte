@@ -95,7 +95,7 @@ function renderStatus() {
   const badge = $('mlSaveState');
   badge.textContent = !loaded ? 'Loading…' : dirty ? 'Unsaved changes' : 'All changes saved';
   badge.classList.toggle('is-dirty', dirty);
-  $('mlSave').disabled = !dirty; $('mlDiscard').disabled = !dirty; $('shFullSave').disabled = !dirty;
+  $('mlSave').disabled = !dirty; $('mlDiscard').disabled = !dirty;
   $('shUndo').disabled = !history.canUndo; $('shRedo').disabled = !history.canRedo;
   const rg = rangeSel(), cells = (rg[2] - rg[0] + 1) * (rg[3] - rg[1] + 1);
   $('shSelInfo').textContent = cells > 1 ? `${rg[2] - rg[0] + 1} × ${rg[3] - rg[1] + 1} selected` : '';
@@ -677,7 +677,7 @@ setSizes();
 await load();
 
 // ---------- full screen ----------
-// Hides the header, tools and formula bar so the sheet fills the screen. Keeps the sheet tabs, Save and Exit.
+// Hides the tools and formula bar so the sheet fills the screen. Keeps a slim header (Exit, file name, Save) and the sheet tabs.
 // Real full screen where the browser allows it; iPhone Safari does not, so the page fills the window instead.
 const root = document.documentElement;
 const isFull = () => root.classList.contains('sh-full');
@@ -695,7 +695,6 @@ function setFull(on) {
 }
 $('shFull').onclick = () => setFull(!isFull());
 $('shFullExit').onclick = () => setFull(false);
-$('shFullSave').onclick = () => $('mlSave').click();
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) setFull(false); });
 // Escape leaves full screen, unless it is already closing a cell edit, a menu or a dialog.
 document.addEventListener('keydown', e => {
