@@ -136,13 +136,13 @@ html.dark .cal-days .cal-day.wk .cal-num{color:#f3a99d}
 .sc-fs{display:inline-flex;align-items:center;gap:8px;min-height:44px;flex:none}
 @media (max-width:640px){.sc-fs #scFullLabel{display:none}.sc-fs{padding:0 12px}}
 html.sc-full,html.sc-full body{overflow:hidden}
-html.sc-full .topbar,html.sc-full #bottomNavHost,html.sc-full .mobile-bottom-nav,html.sc-full #nowCard,html.sc-full .sc-head>div>p,html.sc-full .day-peek{display:none!important}
+html.sc-full .topbar,html.sc-full #bottomNavHost,html.sc-full .mobile-bottom-nav,html.sc-full .sc-head>div>p,html.sc-full .day-peek{display:none!important}
 html.sc-full main.container{position:fixed;inset:0;z-index:50;max-width:none;margin:0;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:auto;background:var(--bg);-webkit-overflow-scrolling:touch}
 html.sc-full .sc-head{margin:0 0 4px}
 html.sc-full .sc-head h1{font-size:1.25rem;margin:0}
 html.sc-full .sc-fs #scFullLabel{display:inline}
 html.sc-full .planner{margin-top:26px;margin-bottom:14px}
-html.sc-full .cal-days .cal-day,html.sc-full .cal-blank{min-height:max(78px,calc((100dvh - 360px) / 6))}
+@media (min-width:641px){html.sc-full .cal-days .cal-day,html.sc-full .cal-blank{min-height:max(78px,calc((100dvh - 440px) / 6))}}
 
 /* Small phones: keep the month bar inside the sheet and the dates readable */
 .cal-nav>button:not(.cal-today){flex:none}
@@ -251,4 +251,15 @@ html.dark .day-card .meta{color:#b4b7c1}
   .cal-band em::before{margin-right:1px}
   .cal-more{top:3px;right:10px;font-size:.5625rem}
   .cal-dl{top:4px;right:3px;width:6px;height:6px}
+}
+
+/* phones in full screen: keep the "Happening now" ticket and a short calendar, like the normal page */
+@media (max-width:640px){
+  html.sc-full main.container{padding:calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+  html.sc-full .sc-head{margin:0 0 6px;align-items:center}
+  html.sc-full .sc-head h1{font-size:1.25rem}
+  html.sc-full .sc-fs{min-height:34px;padding:0 12px;font-size:.8125rem}
+  html.sc-full .now-card{margin-bottom:6px}
+  html.sc-full .planner{margin-top:14px;margin-bottom:10px}
+  html.sc-full .cal-days .cal-day,html.sc-full .cal-blank{min-height:clamp(40px,calc((100dvh - 560px) / 6),56px)}
 }
