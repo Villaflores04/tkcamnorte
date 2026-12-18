@@ -5,7 +5,8 @@ import { parseDelimited } from '/js/masterlist-data.js';
 import { escapeHtml } from '/js/common.js';
 import { loadXlsx } from '/js/xlsx-loader.js';
 import { loadExcelJS, importXlsx } from '/js/xlsx-io.js';
-import { fromGrid, usedExtent } from '/js/grid.js';
+import { usedExtent } from '/js/grid.js';
+import { lookFromGrid } from '/js/masterlist-look.js';
 
 const $ = id => document.getElementById(id);
 let onImported = null;
@@ -71,11 +72,11 @@ export function openImport(callback) {
   importDialog.showModal();
 }
 $('mlImportCancel').onclick = () => importDialog.close();
-$('mlGap').onchange = () => { if (pdfPages) { imported = { state: fromGrid(gridFromPdf()), notes: [] }; renderPreview(); } };
+$('mlGap').onchange = () => { if (pdfPages) { imported = { state: lookFromGrid(gridFromPdf()), notes: [] }; renderPreview(); } };
 
 $('mlPaste').addEventListener('input', e => {
   $('mlFile').value = ''; showImportError(''); pdfPages = null;
-  imported = e.target.value.trim() ? { state: fromGrid(parseDelimited(e.target.value)), notes: [] } : null;
+  imported = e.target.value.trim() ? { state: lookFromGrid(parseDelimited(e.target.value)), notes: [] } : null;
   renderPreview();
 });
 $('mlFile').addEventListener('change', async e => {
@@ -88,16 +89,16 @@ $('mlFile').addEventListener('change', async e => {
     if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
       $('mlPreview').innerHTML = '<p class="meta">Reading the PDF…</p>';
       pdfPages = await readPdf(file);
-      imported = { state: fromGrid(gridFromPdf()), notes: ['A PDF has no colors or formulas, so only the text was imported. For an exact copy, download the Excel (.xlsx) file from Google Sheets.'] };
+      imported = { state: lookFromGrid(gridFromPdf()), notes: ['A PDF has no colors or formulas, so the text was imported and the green Masterlist style was rebuilt around it. For an exact copy, download the Excel (.xlsx) file from Google Sheets.'] };
     } else if (/\.xlsx$/i.test(file.name)) {
       $('mlPreview').innerHTML = '<p class="meta">Reading the Excel file…</p>';
       imported = await importXlsx(await loadExcelJS(), await file.arrayBuffer());
     } else if (/\.xls$/i.test(file.name)) {
       const XLSX = await loadXlsx();
       const book = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-      imported = { state: fromGrid(XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1, raw: false, defval: '' })), notes: ['This older .xls format keeps text only. Save it as .xlsx first to keep colors and merged cells.'] };
+      imported = { state: lookFromGrid(XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1, raw: false, defval: '' })), notes: ['This older .xls format keeps text only. Save it as .xlsx first to keep colors and merged cells.'] };
     } else {
-      imported = { state: fromGrid(parseDelimited(await file.text())), notes: [] };
+      imported = { state: lookFromGrid(parseDelimited(await file.text())), notes: [] };
     }
   } catch (error) {
     showImportError(error.message || 'That file could not be read.');

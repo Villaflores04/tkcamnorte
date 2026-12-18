@@ -1,8 +1,8 @@
 // Excel (.xlsx) in and out, so a file from Google Sheets (File > Download > Microsoft Excel) opens here
 // looking the same, and a file saved here opens back in Google Sheets or Excel.
 // Kept: values, formulas, bold/italic/underline, text and fill colors, alignment, borders, merged cells,
-// column widths, row heights, dropdown lists and every sheet. Not kept: images, charts, conditional colors.
-import { newId, key, LIMITS, DEFAULTS, colLetter, styleIndex, normalize } from './grid.js';
+// column widths, row heights, dropdown lists and every sheet. Dropdown choices keep their colors (green ACTIVE, red INACTIVE) through conditional rules. Not kept: images, charts.
+import { newId, key, LIMITS, DEFAULTS, colLetter, styleIndex, normalize, chipTone } from './grid.js';
 import { colIndex, formatNumber } from './formula.js';
 
 let loading = null;
@@ -210,6 +210,12 @@ export async function exportXlsx(ExcelJS, state, evaluator) {
       const literal = `"${list.join(',').replace(/"/g, '""')}"`;
       if (literal.length > 255) continue;
       for (let r = r1; r <= Math.min(r2, sheet.rows - 1); r++) for (let c = c1; c <= c2; c++) ws.getCell(r + 1, c + 1).dataValidation = { type: 'list', allowBlank: true, formulae: [literal], showErrorMessage: true };
+      // the colored chips: one rule per choice, so Google Sheets and Excel color ACTIVE green and INACTIVE red
+      const ref = `${colLetter(c1)}${r1 + 1}:${colLetter(c2)}${Math.min(r2, sheet.rows - 1) + 1}`;
+      list.forEach((item, i) => {
+        const tone = chipTone(item, i);
+        ws.addConditionalFormatting({ ref, rules: [{ type: 'cellIs', operator: 'equal', formulae: [`"${item.replace(/"/g, '""')}"`], priority: i + 1, style: { font: { color: { argb: hexArgb(tone.c) }, bold: true }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: hexArgb(tone.bg) } } } }] });
+      });
     }
   });
   return wb.xlsx.writeBuffer();

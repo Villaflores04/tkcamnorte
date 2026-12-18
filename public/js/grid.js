@@ -217,6 +217,21 @@ export function setValidation(state, i, range, list) {
   });
 }
 
+// Colors for dropdown choices drawn as chips. Worked out from the words, so nothing extra is saved and
+// the same choice always gets the same color (green for ACTIVE, red for INACTIVE, like Google Sheets).
+const GOOD = /^(active|yes|done|paid|present|complete|completed|approved|open|ok|confirmed)$/i;
+const BAD = /^(inactive|no|unpaid|absent|incomplete|rejected|closed|cancelled|canceled)$/i;
+export const CHIP_TONES = [
+  { c: '#11734b', bg: '#d3ecdd' }, { c: '#b10202', bg: '#f6d2d0' }, { c: '#1a56c4', bg: '#d6e4fb' },
+  { c: '#9a6700', bg: '#fbe9b7' }, { c: '#7a2fb5', bg: '#e8d9f6' }, { c: '#c2410c', bg: '#fcdcc8' }, { c: '#0e7490', bg: '#cdeff6' }
+];
+export function chipTone(item, index = 0) {
+  const t = String(item).trim();
+  if (GOOD.test(t)) return CHIP_TONES[0];
+  if (BAD.test(t)) return CHIP_TONES[1];
+  return CHIP_TONES[2 + (index % (CHIP_TONES.length - 2))];
+}
+
 // ---------- rows and columns ----------
 const shiftMap = (obj, at, delta) => {
   const out = {};
