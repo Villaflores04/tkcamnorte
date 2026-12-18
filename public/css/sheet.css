@@ -128,3 +128,6 @@ html.dark .sh-popup{background:#0f0f0f}
 .sh-chip-menu{padding:3px 12px;font-size:.875rem}
 html.dark .sh-chip{background:color-mix(in srgb,var(--chip) 30%,#000);color:color-mix(in srgb,var(--chip) 42%,#fff)}
 html.dark .sh-cell.has-chip .sh-caret{color:color-mix(in srgb,var(--chip) 42%,#fff)}
+
+/* Smooth zoom: while a pinch runs the sheet is scaled as one layer and cells are redrawn once at the end */
+.sh-scroll.is-zooming .sh-inner{pointer-events:none}

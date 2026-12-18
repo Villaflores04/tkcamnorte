@@ -148,6 +148,7 @@ function cellHtml(sh, r, c, m, matches, current) {
   return `<div class="${cls.join(' ')}" style="${style.join(';')}" data-r="${r}" data-c="${c}" role="gridcell"><span${at >= 0 ? ' class="sh-chip"' : ''}>${escapeHtml(text)}</span>${list ? '<b class="sh-caret" data-caret="1" aria-hidden="true">▾</b>' : ''}</div>`;
 }
 function render() {
+  if (liveZoom) return;
   setSizes(); layout(); renderStatus();
   const sh = sheet(), W = colX[sh.cols], H = rowY[sh.rows];
   const viewH = scroller.clientHeight || 600, viewW = scroller.clientWidth || 800;
@@ -520,6 +521,7 @@ $('shFx').addEventListener('blur', commitFx);
 
 // ---------- zoom ----------
 function setZoom(value) {
+  commitLiveZoom();
   const next = clampZoom(value); if (next === zoom) return;
   const fx = scroller.scrollLeft / zoom, fy = scroller.scrollTop / zoom;
   zoom = next;
@@ -528,9 +530,55 @@ function setZoom(value) {
   scroller.scrollLeft = fx * zoom; scroller.scrollTop = fy * zoom;
   render();
 }
+// Pinch and Ctrl+wheel: while the gesture runs the sheet is only scaled with a transform (one cheap update per
+// frame, no redraw of cells). The real redraw at the new zoom happens once, when the gesture ends.
+let liveZoom = null, liveFrame = 0, liveTimer = 0;
+const zoomSizer = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none'; scroller.appendChild(d); return d; })();
+function previewZoom(value, fx, fy) {
+  const next = clampZoom(value);
+  if (!liveZoom) {
+    if (editing) finishEdit(true);
+    liveZoom = { z0: zoom, k: 1, value: zoom, w: inner.offsetWidth, h: inner.offsetHeight, fx, fy, next };
+    inner.style.transformOrigin = '0 0'; inner.style.willChange = 'transform'; scroller.classList.add('is-zooming');
+  }
+  Object.assign(liveZoom, { next, fx, fy });
+  if (!liveFrame) liveFrame = requestAnimationFrame(paintLiveZoom);
+}
+function paintLiveZoom() {
+  liveFrame = 0; const L = liveZoom; if (!L) return;
+  const k = L.next / L.z0, px = (scroller.scrollLeft + L.fx) / L.k, py = (scroller.scrollTop + L.fy) / L.k;
+  inner.style.transform = `scale(${k})`;
+  zoomSizer.style.width = `${L.w * k}px`; zoomSizer.style.height = `${L.h * k}px`;
+  scroller.scrollLeft = px * k - L.fx; scroller.scrollTop = py * k - L.fy;
+  L.k = k; L.value = L.next;
+  $('shZoomLabel').textContent = Math.round(L.value * 100) + '%';
+}
+function commitLiveZoom() {
+  clearTimeout(liveTimer);
+  const L = liveZoom; if (!L) return;
+  if (liveFrame) { cancelAnimationFrame(liveFrame); liveFrame = 0; paintLiveZoom(); }
+  const left = scroller.scrollLeft, top = scroller.scrollTop;
+  liveZoom = null;
+  inner.style.transform = ''; inner.style.willChange = ''; inner.style.transformOrigin = '';
+  zoom = L.value;
+  try { localStorage.setItem('tk-sheet-zoom', String(zoom)); } catch { /* optional */ }
+  layoutFor = null; setSizes(); layout();
+  const sh = sheet();
+  zoomSizer.style.width = `${NUM_W + colX[sh.cols]}px`; zoomSizer.style.height = `${LETTER_H + rowY[sh.rows]}px`;   // keeps the scroll range while the cells are redrawn
+  scroller.scrollLeft = left; scroller.scrollTop = top;
+  render();
+  zoomSizer.style.width = '0'; zoomSizer.style.height = '0';
+  scroller.classList.remove('is-zooming');
+}
 $('shUndo').onclick = () => { undo(); refocus(); }; $('shRedo').onclick = () => { redo(); refocus(); };
 $('shZoomIn').onclick = () => setZoom(zoom + 0.1); $('shZoomOut').onclick = () => setZoom(zoom - 0.1); $('shZoomLabel').onclick = () => setZoom(1);
-scroller.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); } }, { passive: false });
+scroller.addEventListener('wheel', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  e.preventDefault();
+  const r = scroller.getBoundingClientRect(), base = liveZoom ? liveZoom.next : zoom;
+  previewZoom(base * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX - r.left, e.clientY - r.top);
+  clearTimeout(liveTimer); liveTimer = setTimeout(commitLiveZoom, 160);
+}, { passive: false });
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.target.id === 'mlName') return;
   if (e.key === '=' || e.key === '+') { e.preventDefault(); setZoom(zoom + 0.1); } else if (e.key === '-') { e.preventDefault(); setZoom(zoom - 0.1); } else if (e.key === '0') { e.preventDefault(); setZoom(1); }
@@ -543,8 +591,14 @@ function endPinch() {
   if (!pinch) return;
   for (const el of pinch.targets) { el.removeEventListener('touchmove', onPinchMove); el.removeEventListener('touchend', onPinchEnd); el.removeEventListener('touchcancel', onPinchEnd); }
   pinch = null;
+  commitLiveZoom();
 }
-function onPinchMove(e) { if (!pinch || e.touches.length < 2) return; e.preventDefault(); setZoom(pinch.zoom * gap(e.touches) / pinch.start); }
+function onPinchMove(e) {
+  if (!pinch || e.touches.length < 2) return;
+  e.preventDefault();
+  const r = scroller.getBoundingClientRect(), t = e.touches;
+  previewZoom(pinch.zoom * gap(t) / pinch.start, (t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top);
+}
 function onPinchEnd(e) { if (e.touches.length < 2) endPinch(); }
 scroller.addEventListener('touchstart', e => {
   if (e.touches.length !== 2) return;
