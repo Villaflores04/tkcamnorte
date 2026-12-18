@@ -100,29 +100,54 @@ function pickColumns() {
   boardCols = cols; boardW = cols * NOTE_W + (cols - 1) * GAP + 2 * PAD;
   return changed;
 }
-function applyScale() {
+// Zoom is applied in two ways. A full apply (buttons, fit, re-render) measures the board and lays it out.
+// A live apply (pinch, Ctrl+wheel) only changes the transform and the scroll size, once per frame, from a cached
+// height, so a pinch never forces layout and stays smooth on slow phones.
+let canvasH = 0, liveTarget = null, liveFrame = 0;
+function paintZoom() {
   const canvas = $('cbCanvas'), sizer = $('cbSizer');
-  canvas.style.width = `${boardW}px`;
-  canvas.style.gridTemplateColumns = `repeat(${boardCols}, 1fr)`;
   canvas.style.transform = `scale(${zoom})`;
   sizer.style.width = `${boardW * zoom}px`;
-  sizer.style.height = `${canvas.offsetHeight * zoom}px`;
+  sizer.style.height = `${canvasH * zoom}px`;
   $('zoomLabel').textContent = `${Math.round(zoom * 100)}%`;
 }
+function applyScale() {
+  const canvas = $('cbCanvas');
+  canvas.style.width = `${boardW}px`;
+  canvas.style.gridTemplateColumns = `repeat(${boardCols}, 1fr)`;
+  canvasH = canvas.offsetHeight;
+  paintZoom();
+}
 function fit() { const width = $('cbViewport').clientWidth; zoom = clamp(width / boardW, ZOOM_MIN, 1); userZoomed = false; applyScale(); }
-// Zoom while keeping the point under (cx, cy) — viewport coordinates — where it is.
-function zoomAt(next, cx, cy) {
+function setZoomAt(next, cx, cy) {
   const vp = $('cbViewport'), before = zoom;
   const px = (vp.scrollLeft + cx) / before, py = (vp.scrollTop + cy) / before;
-  zoom = clamp(Math.round(next * 1000) / 1000, ZOOM_MIN, ZOOM_MAX); userZoomed = true; applyScale();
+  zoom = clamp(Math.round(next * 1000) / 1000, ZOOM_MIN, ZOOM_MAX); userZoomed = true;
+  if (canvasH) paintZoom(); else applyScale();
   vp.scrollLeft = px * zoom - cx; vp.scrollTop = py * zoom - cy;
+}
+function flushLive() { liveFrame = 0; if (!liveTarget) return; const t = liveTarget; liveTarget = null; setZoomAt(t.next, t.cx, t.cy); }
+// Zoom while keeping the point under (cx, cy), in viewport coordinates, where it is. live = a gesture in progress.
+function zoomAt(next, cx, cy, live) {
+  if (!live) { liveTarget = null; setZoomAt(next, cx, cy); return; }
+  liveTarget = { next, cx, cy };
+  if (!liveFrame) liveFrame = requestAnimationFrame(flushLive);
+}
+// While a gesture runs the board gets its own compositor layer (class is-zooming), so it is scaled on the GPU
+// instead of repainted every frame; it is repainted sharp once the gesture ends.
+let zoomingTimer = 0;
+function zooming(on) {
+  const vp = $('cbViewport');
+  clearTimeout(zoomingTimer);
+  if (on) { vp.classList.add('is-zooming'); return; }
+  zoomingTimer = setTimeout(() => { if (liveTarget) flushLive(); vp.classList.remove('is-zooming'); }, 160);
 }
 const centre = () => { const vp = $('cbViewport'); return [vp.clientWidth / 2, vp.clientHeight / 2]; };
 $('zoomIn').onclick = () => zoomAt(zoom + 0.1, ...centre());
 $('zoomOut').onclick = () => zoomAt(zoom - 0.1, ...centre());
 
 const vpEl = $('cbViewport');
-attachZoomPan(vpEl, { getZoom: () => zoom, zoomAt, fit, ignore: '.cb-note, .cb-zoom' });
+attachZoomPan(vpEl, { getZoom: () => zoom, zoomAt, fit, zooming, ignore: '.cb-note, .cb-zoom' });
 $('zoomLabel').onclick = fit;
 new ResizeObserver(() => { if (view !== 'board') return; if (pickColumns()) render(); if (!userZoomed) fit(); }).observe($('cbViewport'));
 
