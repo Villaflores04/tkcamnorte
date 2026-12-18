@@ -95,7 +95,7 @@ function renderStatus() {
   const badge = $('mlSaveState');
   badge.textContent = !loaded ? 'Loading…' : dirty ? 'Unsaved changes' : 'All changes saved';
   badge.classList.toggle('is-dirty', dirty);
-  $('mlSave').disabled = !dirty; $('mlDiscard').disabled = !dirty;
+  $('mlSave').disabled = !dirty; $('mlDiscard').disabled = !dirty; $('shFullSave').disabled = !dirty;
   $('shUndo').disabled = !history.canUndo; $('shRedo').disabled = !history.canRedo;
   const rg = rangeSel(), cells = (rg[2] - rg[0] + 1) * (rg[3] - rg[1] + 1);
   $('shSelInfo').textContent = cells > 1 ? `${rg[2] - rg[0] + 1} × ${rg[3] - rg[1] + 1} selected` : '';
@@ -675,3 +675,30 @@ window.addEventListener('beforeunload', e => { if (isDirty()) { e.preventDefault
 
 setSizes();
 await load();
+
+// ---------- full screen ----------
+// Hides the header, tools and formula bar so the sheet fills the screen. Keeps the sheet tabs, Save and Exit.
+// Real full screen where the browser allows it; iPhone Safari does not, so the page fills the window instead.
+const root = document.documentElement;
+const isFull = () => root.classList.contains('sh-full');
+function setFull(on) {
+  if (on === isFull()) return;
+  closePopup();
+  root.classList.toggle('sh-full', on);
+  $('shFull').setAttribute('aria-pressed', String(on)); $('shFull').classList.toggle('is-on', on);
+  try {
+    if (on && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch { /* the in-page full screen still works */ }
+  layoutFor = null; render();
+  scroller.focus({ preventScroll: true });
+}
+$('shFull').onclick = () => setFull(!isFull());
+$('shFullExit').onclick = () => setFull(false);
+$('shFullSave').onclick = () => $('mlSave').click();
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) setFull(false); });
+// Escape leaves full screen, unless it is already closing a cell edit, a menu or a dialog.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !isFull() || editing || !popup.hidden || document.querySelector('dialog[open]') || document.activeElement === $('shFind') || document.activeElement === $('shFx')) return;
+  setFull(false);
+}, true);
