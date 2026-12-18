@@ -2,7 +2,7 @@
 // Formatting, merged cells, dropdown cells, formulas, several sheets, copy/paste, undo, zoom.
 // Only the cells on screen are drawn, so large sheets stay fast.
 import { requireAuth, apiJson, escapeHtml, showToast } from '/js/common.js';
-import { LIMITS, DEFAULTS, newState, fromLegacy, colLetter, cellRef, key, normalize, getCell, rawText, styleOf, mergeAt, expandToMerges, validationAt, usedExtent } from '/js/grid.js';
+import { chipTone, LIMITS, DEFAULTS, newState, fromLegacy, colLetter, cellRef, key, normalize, getCell, rawText, styleOf, mergeAt, expandToMerges, validationAt, usedExtent } from '/js/grid.js';
 import * as G from '/js/grid.js';
 import { makeEvaluator } from '/js/formula.js';
 import { parseDelimited } from '/js/masterlist-data.js';
@@ -143,7 +143,9 @@ function cellHtml(sh, r, c, m, matches, current) {
   if (list) cls.push('has-list');
   if (matches?.has(key(r, c))) { cls.push('is-match'); if (current && current.r === r && current.c === c) cls.push('is-current-match'); }
   if (isEdit) { cls.push('is-editing'); return `<div class="${cls.join(' ')}" style="${style.join(';')}" data-r="${r}" data-c="${c}" role="gridcell"><input id="shEditor" value="${escapeHtml(editing.value)}" maxlength="${LIMITS.cell * 2}" autocomplete="off" aria-label="Editing ${cellRef(r, c)}"></div>`; }
-  return `<div class="${cls.join(' ')}" style="${style.join(';')}" data-r="${r}" data-c="${c}" role="gridcell"><span>${escapeHtml(text)}</span>${list ? '<b class="sh-caret" data-caret="1" aria-hidden="true">▾</b>' : ''}</div>`;
+  const at = list && text ? list.list.indexOf(text) : -1;
+  if (at >= 0) { const tone = chipTone(text, at); cls.push('has-chip'); style.push(`--chip:${tone.c}`, `--chipbg:${tone.bg}`); }
+  return `<div class="${cls.join(' ')}" style="${style.join(';')}" data-r="${r}" data-c="${c}" role="gridcell"><span${at >= 0 ? ' class="sh-chip"' : ''}>${escapeHtml(text)}</span>${list ? '<b class="sh-caret" data-caret="1" aria-hidden="true">▾</b>' : ''}</div>`;
 }
 function render() {
   setSizes(); layout(); renderStatus();
@@ -261,7 +263,7 @@ function openList(r, c) {
   const m = mergeAt(sheet(), r, c), rg = m || [r, c, r, c], el = scroller.querySelector(`.sh-cell[data-r="${rg[0]}"][data-c="${rg[1]}"]`);
   const box = el ? el.getBoundingClientRect() : scroller.getBoundingClientRect();
   const current = rawText(sheet(), r, c);
-  showPopup(`${list.list.map(item => `<button type="button" class="sh-menu-item${item === current ? ' is-current' : ''}" data-pick="${escapeHtml(item)}">${item === current ? '✓ ' : ''}${escapeHtml(item)}</button>`).join('')}<div class="sh-menu-sep"></div><button type="button" class="sh-menu-item is-danger" data-pick="">Clear</button>`, box.left, box.bottom + 4, v => { if (v !== undefined) setCell(rg[0], rg[1], v); });
+  showPopup(`${list.list.map((item, i) => { const tone = chipTone(item, i); return `<button type="button" class="sh-menu-item${item === current ? ' is-current' : ''}" data-pick="${escapeHtml(item)}">${item === current ? '✓ ' : ''}<span class="sh-chip sh-chip-menu" style="--chip:${tone.c};--chipbg:${tone.bg}">${escapeHtml(item)}</span></button>`; }).join('')}<div class="sh-menu-sep"></div><button type="button" class="sh-menu-item is-danger" data-pick="">Clear</button>`, box.left, box.bottom + 4, v => { if (v !== undefined) setCell(rg[0], rg[1], v); });
 }
 
 // ---------- popups ----------
