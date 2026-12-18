@@ -58,6 +58,9 @@
         <button type="button" id="shZoomLabel" title="Reset to 100% (Ctrl+0)">100%</button>
         <button type="button" id="shZoomIn" aria-label="Zoom in" title="Zoom in (Ctrl and plus)">+</button>
       </div>
+      <div class="sh-group sh-fs-group">
+        <button type="button" id="shFull" aria-pressed="false" title="Fill the whole screen with the sheet (Esc to exit)"><span aria-hidden="true">⛶</span> <span id="shFullLabel">Full screen</span></button>
+      </div>
       <div class="sh-find">
         <input id="shFind" type="search" placeholder="Find" aria-label="Find in this sheet" autocomplete="off">
         <span id="shFindCount" class="sh-find-count" aria-live="polite"></span>
@@ -78,6 +81,10 @@
     <nav class="sh-tabs" aria-label="Sheets">
       <button type="button" id="shAddSheet" class="sh-tab-add" aria-label="Add sheet" title="Add sheet">+</button>
       <div id="shTabs" class="sh-tablist" role="tablist"></div>
+      <div class="sh-fullbar">
+        <button type="button" id="shFullSave" class="sh-fullsave" disabled>Save</button>
+        <button type="button" id="shFullExit" class="sh-fullexit" aria-label="Exit full screen">Exit</button>
+      </div>
     </nav>
     <footer class="sh-foot">
       <span id="mlCount">Loading…</span>

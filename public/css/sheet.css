@@ -131,3 +131,13 @@ html.dark .sh-cell.has-chip .sh-caret{color:color-mix(in srgb,var(--chip) 42%,#f
 
 /* Smooth zoom: while a pinch runs the sheet is scaled as one layer and cells are redrawn once at the end */
 .sh-scroll.is-zooming .sh-inner{pointer-events:none}
+
+/* full screen: only the grid, the sheet tabs, Save and Exit stay */
+.sh-fullbar{display:none}
+html.sh-full .sh-top,html.sh-full .sh-tools,html.sh-full .sh-fx,html.sh-full .sh-foot,html.sh-full .ml-banner{display:none!important}
+html.sh-full .sh-tabs{padding-bottom:env(safe-area-inset-bottom)}
+html.sh-full .sh-fullbar{display:flex;gap:6px;margin-left:auto;padding:4px 8px;align-items:center;flex:none}
+.sh-fullbar button{min-height:32px;padding:0 14px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;color:var(--ink);font:700 .8125rem var(--font-body)}
+.sh-fullbar .sh-fullsave:not(:disabled){background:var(--gold-bright);border-color:var(--gold-bright);color:#1c1503}
+.sh-fullbar button:disabled{opacity:.45}
+html.sh-full .sh-app{padding-top:env(safe-area-inset-top)}
