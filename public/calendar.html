@@ -171,7 +171,7 @@
       if (on === isFull()) return;
       htmlEl.classList.toggle('sc-full', on);
       document.getElementById('scFull').setAttribute('aria-pressed', String(on));
-      document.getElementById('scFullLabel').textContent = on ? 'Exit full screen' : 'Full screen';
+      document.getElementById('scFullLabel').textContent = on ? (window.matchMedia?.('(max-width:640px)').matches ? 'Exit' : 'Exit full screen') : 'Full screen';
       try {
         if (on && htmlEl.requestFullscreen && !document.fullscreenElement) htmlEl.requestFullscreen().catch(() => {});
         if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
