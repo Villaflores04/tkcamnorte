@@ -542,6 +542,7 @@ function previewZoom(value, fx, fy) {
     inner.style.transformOrigin = '0 0'; inner.style.willChange = 'transform'; scroller.classList.add('is-zooming');
   }
   Object.assign(liveZoom, { next, fx, fy });
+  clearTimeout(liveTimer); liveTimer = setTimeout(() => { if (!pinch) commitLiveZoom(); }, 600);   // safety net: never stay stuck in the preview
   if (!liveFrame) liveFrame = requestAnimationFrame(paintLiveZoom);
 }
 function paintLiveZoom() {
@@ -551,6 +552,10 @@ function paintLiveZoom() {
   zoomSizer.style.width = `${L.w * k}px`; zoomSizer.style.height = `${L.h * k}px`;
   scroller.scrollLeft = px * k - L.fx; scroller.scrollTop = py * k - L.fy;
   L.k = k; L.value = L.next;
+  // The letters row and numbers column are sticky, so a plain scale would push them away from the edges.
+  // Move them back by the difference and keep their thickness unscaled.
+  const s2 = inner.style;
+  s2.setProperty('--zty', `${scroller.scrollTop / k - scroller.scrollTop}px`); s2.setProperty('--ztx', `${scroller.scrollLeft / k - scroller.scrollLeft}px`); s2.setProperty('--zik', String(1 / k));
   $('shZoomLabel').textContent = Math.round(L.value * 100) + '%';
 }
 function commitLiveZoom() {
@@ -560,6 +565,7 @@ function commitLiveZoom() {
   const left = scroller.scrollLeft, top = scroller.scrollTop;
   liveZoom = null;
   inner.style.transform = ''; inner.style.willChange = ''; inner.style.transformOrigin = '';
+  for (const v of ['--zty', '--ztx', '--zik']) inner.style.removeProperty(v);
   zoom = L.value;
   try { localStorage.setItem('tk-sheet-zoom', String(zoom)); } catch { /* optional */ }
   layoutFor = null; setSizes(); layout();
@@ -677,7 +683,7 @@ setSizes();
 await load();
 
 // ---------- full screen ----------
-// Hides the tools and formula bar so the sheet fills the screen. Keeps a slim header (Exit, file name, Save) and the sheet tabs.
+// Hides the formula bar and footer so the sheet fills the screen. Keeps a slim header (Exit, file name, Save), the tools and the sheet tabs.
 // Real full screen where the browser allows it; iPhone Safari does not, so the page fills the window instead.
 const root = document.documentElement;
 const isFull = () => root.classList.contains('sh-full');
@@ -685,7 +691,7 @@ function setFull(on) {
   if (on === isFull()) return;
   closePopup();
   root.classList.toggle('sh-full', on);
-  $('shFull').setAttribute('aria-pressed', String(on)); $('shFull').classList.toggle('is-on', on);
+  $('shFull').setAttribute('aria-pressed', String(on)); $('shFull').classList.toggle('is-on', on); $('shFullLabel').textContent = on ? 'Exit' : 'Full screen';
   try {
     if (on && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
     if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});

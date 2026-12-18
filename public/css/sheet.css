@@ -134,7 +134,7 @@ html.dark .sh-cell.has-chip .sh-caret{color:color-mix(in srgb,var(--chip) 42%,#f
 
 /* full screen: a slim header (Exit, file name, Save), the grid and the sheet tabs */
 .sh-exit{display:none}
-html.sh-full .sh-tools,html.sh-full .sh-fx,html.sh-full .sh-foot,html.sh-full .ml-banner,html.sh-full .sh-back,html.sh-full .sh-state,html.sh-full #mlDiscard{display:none!important}
+html.sh-full .sh-fx,html.sh-full .sh-foot,html.sh-full .ml-banner,html.sh-full .sh-back,html.sh-full .sh-state,html.sh-full #mlDiscard{display:none!important}
 html.sh-full .sh-exit{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:32px;padding:0 12px;border:1px solid #ffffff55;border-radius:8px;background:transparent;color:var(--hero-ink);font:700 .8125rem var(--font-body)}
 html.sh-full .sh-top{padding-top:max(4px,env(safe-area-inset-top))}
 html.sh-full .sh-tabs{padding-bottom:env(safe-area-inset-bottom)}
@@ -160,3 +160,8 @@ html.sh-full .sh-tabs{padding-bottom:env(safe-area-inset-bottom)}
   html.sh-full .sh-top{padding-bottom:4px}
   html.sh-full .sh-exit{min-height:30px;padding:0 10px}
 }
+
+/* while zooming, the sticky letters row and numbers column stay on the edges and keep their thickness */
+.sh-scroll.is-zooming .sh-head{transform:translateY(var(--zty,0px)) scaleY(var(--zik,1));transform-origin:0 0}
+.sh-scroll.is-zooming .sh-gutter{transform:translateX(var(--ztx,0px)) scaleX(var(--zik,1));transform-origin:0 0}
+html.sh-full .sh-fs-group{display:none}
